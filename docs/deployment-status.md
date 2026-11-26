@@ -1,7 +1,27 @@
 # WTEO — Deployment Durumu / Kaldığımız Yer
 
 > Bu dosya oturumlar arası devamlılık için tutuluyor. "Nerede kaldık" dendiğinde buradan bak.
-> Son güncelleme: 2026-10-26 (oturum sonu) — **Kurucumuz sayfası (`/kurucumuz`) push edildi (`5fd1136`), otomatik deploy ile canlıya geçiyor.** Kullanıcı burada ara verdi. **Devam edince:** (1) canlıda `/kurucumuz`, `/egitmenler` (Baş Eğitmen bölümü + bio pencereleri duruyor mu) ve menü/footer bağlantısını kontrol et; (2) aşağıdaki açık sorular; (3) 2. tur (İletişim sayfası).
+> Son güncelleme: 2026-11-26 — **ACİL: Hetzner hesabı geç ödeme nedeniyle KALICI olarak feshedildi, site KAPALI.** Yeni sunucuya taşınıyoruz (OVHcloud VPS-1). Aşağıdaki "HETZNER FESHİ VE TAŞINMA" bölümüne bak.
+
+## HETZNER FESHİ VE TAŞINMA (2026-11-25 → )
+
+**Ne oldu:** Faturalar geç ödendi → Hetzner sunucuyu kilitledi (kilitler `L0032FBB4`, `L00335F26`, IP 188.34.180.17 engelli). Kullanıcı 25 Kasım'da tüm faturaları ödedi (hepsi "settled"), Claude Robot'tan unblock talebi gönderdi. 26 Kasım 10:07'de Hetzner (Mareike Mahli, ticket `#2026112503037046`): **sözleşmeler kalıcı olarak feshedildi, geri alınmayacak, veriler silinecek.**
+
+**Veri durumu:**
+- Kod: tamamı GitHub'da — güvende.
+- **Prod veritabanı (üyeler, öğrenciler, yoklama, dereceler, etkinlikler, medya kayıtları) ve uploads volume: SADECE Hetzner sunucusunda.** Kullanıcının bilgisayarındaki tek yerel yedek `backups/db_20260703_*.sql.gz` (3 Temmuz) neredeyse boş (sadece 3 kullanıcı). Hetzner'in kendi backup/snapshot'ları da hesapla birlikte gitti.
+- 26 Kasım 10:3x: kullanıcı Hetzner'e veri iadesi talebi gönderdi (aynı ticket'a yanıt; GDPR Art. 28(3)(g) / veri işleme sözleşmesi dayanağıyla, 24–48 saat geçici erişim veya snapshot istendi, "cevaplanana kadar silmeyin" dendi). İki kez otomatik yanıt geldi; **gerçek cevap bekleniyor.**
+- Site fotoğraflarının asılları kullanıcının bilgisayarında `picture/` klasöründe. Kurucu ve Saffet Hoca fotoğrafları kodda (`frontend-public/public/`).
+- Üyelerin e-posta adresleri: Brevo (SMTP) gönderim kayıtlarından kurtarılabilir olabilir (yeniden kayıt duyurusu için).
+
+**Yeni sunucu:** Kullanıcı ucuz seçenek istedi → **OVHcloud VPS-1** (2 vCore, 4 GB, 40 GB NVMe, ~€3,81+KDV/ay, günlük yedek dahil, Frankfurt, Ubuntu 24.04). Alternatif: Netcup VPS 500 G12 (€5,91 KDV dahil, 128 GB). DigitalOcean ($24) pahalı bulundu.
+- Kurulum: `scripts/setup-new-server.sh` — sunucuya root SSH ile girip tek satır: `curl -fsSL https://raw.githubusercontent.com/yalnizlaremre/demirwingtsunescrima/main/scripts/setup-new-server.sh | bash`. Docker, ufw (22/80/443), /opt/wteo klonu, rastgele şifreli `.env`, `docker compose up -d --build`, otomatik deploy timer'ı, gece 03:30 yedek cron'u (`scripts/backup.sh`, 14 gün). Mail kapalı (`MAIL_ENABLED=false`) — Brevo SMTP bilgileri eski `.env` ile gitti, kullanıcıdan yeniden alınacak.
+- Sonra: GoDaddy'de `@`, `www`, `app`, `api` A kayıtları → yeni IP; `docker compose exec backend python create_superuser.py` ile ilk yönetici.
+- **Hetzner veri verirse:** `pg_dump` + uploads tar alınıp yeni sunucuya restore. **Vermezse:** okullar (Kadıköy: Sarıkaya sk. Şafak Apt. D:5/7, 0546 205 77 00, Salı–Perşembe 21:00–22:30; Tekirdağ: Magicbox Spor Salonu, 0535 967 19 92, Salı–Perşembe 19:30–21:00), DemirWteo giriş metni, eğitmenler ve `picture/` fotoğrafları Claude tarafından yeniden girilecek; üyeler yeniden kayıt olacak. Not: Emre bio migration'ı (`e5f6a7b8c9db`) ve Kadıköy migration'ı boş DB'de etkisiz kalır — bunlar yeniden girilmeli.
+- Ders: **sunucu dışı yedek şart** (kullanıcının bilgisayarına düzenli `pull-backup.ps1` ya da harici depolama). Hosting'de otomatik ödeme açık olmalı.
+
+## ÖNCEKİ DURUM (2026-10-26)
+> 2026-10-26 (oturum sonu) — Kurucumuz sayfası (`/kurucumuz`) push edildi (`5fd1136`).
 
 ## ŞU AN NEREDEYİZ — 2026-10-26
 - **Kurucumuz sayfası yapıldı** (`/kurucumuz`, menü + footer'da "Kurucumuz"; `frontend-public/src/pages/Kurucu.jsx`): portre, ad, 1978 – 26 Ekim 2025 ve kullanıcının verdiği hayat hikâyesi (eski `FounderMemorial.jsx` bölümü bu sayfaya taşındı, dosya silindi). Panelde Site İçeriği slug `kurucu` kaydı açılırsa ilk kaydın metni (satır = paragraf) varsayılanın yerine geçer. Eğitmenler sayfasındaki anma bölümü kaldırıldı (Baş Eğitmen bölümü ve bio pencereleri duruyor). Anı/mesaj bölümü, soy ağacı ve galeri **bilerek yok** (kullanıcı istemedi). 2. turdaki "anasayfaya kurucu şeridi" maddesi açık (kısa şerit → `/kurucumuz`); "DemirWteo'da soy ağacı" maddesi şimdilik düşürüldü.
