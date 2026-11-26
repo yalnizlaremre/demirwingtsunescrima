@@ -1,7 +1,7 @@
 # Sunucudaki en guncel yedekleri (db + uploads) bu bilgisayara indirir.
 # Kullanim: .\scripts\pull-backup.ps1
 
-$ServerHost = "root@188.34.180.17"
+$ServerHost = "ubuntu@51.79.172.252"
 $RemoteDir = "/opt/wteo/backups"
 $LocalDir = Join-Path $PSScriptRoot "..\backups"
 
