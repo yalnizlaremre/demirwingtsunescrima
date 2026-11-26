@@ -33,7 +33,15 @@ apt-get install -y -qq git curl ufw ca-certificates
 
 if ! command -v docker >/dev/null 2>&1; then
   step "Docker kuruluyor"
-  curl -fsSL https://get.docker.com | sh
+  # Resmi Docker betigi yeni Ubuntu surumlerini (orn. 26.04) henuz desteklemeyebilir;
+  # basarisiz olursa Ubuntu'nun kendi deposundaki paketlere dus.
+  if ! curl -fsSL https://get.docker.com | sh; then
+    echo "get.docker.com basarisiz, Ubuntu deposundan kuruluyor..."
+    apt-get install -y -qq docker.io docker-compose-v2 || apt-get install -y -qq docker.io docker-compose-plugin
+  fi
+fi
+if ! docker compose version >/dev/null 2>&1; then
+  apt-get install -y -qq docker-compose-v2 || apt-get install -y -qq docker-compose-plugin
 fi
 systemctl enable --now docker
 
