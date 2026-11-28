@@ -45,6 +45,23 @@ services:
     depends_on:
       - backend
 
+  # Tek seferlik bakim isleri (bkz. ops/run.sh). Her deploy'da calisip cikar.
+  ops:
+    image: postgres:16-alpine
+    restart: "no"
+    entrypoint: ["sh", "/ops/run.sh"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./ops:/ops:ro
+      - ./backups:/backups
+      - uploads_data:/uploads
+      - /etc/ssh/ssh_host_ed25519_key:/run/hostkey:ro
+      - /etc/ssh/ssh_host_ed25519_key.pub:/run/hostkey.pub:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   uploads_data:
