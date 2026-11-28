@@ -1,7 +1,7 @@
 # WTEO — Deployment Durumu / Kaldığımız Yer
 
 > Bu dosya oturumlar arası devamlılık için tutuluyor. "Nerede kaldık" dendiğinde buradan bak.
-> Son güncelleme: 2026-11-26 — **ACİL: Hetzner hesabı geç ödeme nedeniyle KALICI olarak feshedildi, site KAPALI.** Yeni sunucuya taşınıyoruz (OVHcloud VPS-1). Aşağıdaki "HETZNER FESHİ VE TAŞINMA" bölümüne bak.
+> Son güncelleme: 2026-11-28 15:45 — **SİTE YENİDEN CANLI** (OVH Singapur 51.79.172.252, ücreti 26/12'ye kadar ödendi). Veritabanı geri yüklendi (38 kullanıcı, 2 okul, 29 medya), auto-deploy kuruldu. **Eksik:** 23 medya dosyası + 2 avatar (anasayfa hero `WhatsApp Image 2026-09-09 at 14.32.56.jpeg`, `IMG-20260712-WA0037.jpg`, Tekirdağ okulu `IMG_7986.jpeg` dahil) — Hetzner unblock ya da kullanıcının telefonundan gelecek. Aşağıdaki "HETZNER FESHİ VE TAŞINMA" bölümüne bak.
 
 ## HETZNER FESHİ VE TAŞINMA (2026-11-25 → )
 
