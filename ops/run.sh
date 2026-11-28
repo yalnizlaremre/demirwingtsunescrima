@@ -7,11 +7,11 @@
 #    (gizli degil). Boylece repo'ya SADECE bu sunucunun acabilecegi sekilde
 #    'age' ile sifrelenmis dosya konabilir.
 # 2) ops/payload/db.sql.gz.age varsa: veritabanini bu yedekle degistirir.
-# 3) ops/payload/uploads.tar.gz.age varsa: dosyalari uploads'a acar (var olani ezmez).
+# 3) ops/payload/uploads.tar.gz.age varsa: dosyalari uploads'a acar (ayni adli dosyalari ezer).
 set -u
 log() { echo "[ops $(date '+%F %T')] $*"; }
 
-cp /run/hostkey.pub /uploads/ops-hostkey.pub 2>/dev/null && log "host key yayinlandi"
+cp /run/hostkey.pub /opspub/hostkey.txt 2>/dev/null && log "host key yayinlandi"
 
 need_age() { command -v age >/dev/null 2>&1 || apk add --no-cache -q age >/dev/null 2>&1; }
 
@@ -42,7 +42,7 @@ if [ -f "$P/uploads.tar.gz.age" ]; then
   MARK="/backups/.ops-uploads-$SUM.done"
   if [ ! -f "$MARK" ]; then
     need_age
-    if age -d -i /run/hostkey "$P/uploads.tar.gz.age" | tar xzf - -C /uploads --skip-old-files; then
+    if age -d -i /run/hostkey "$P/uploads.tar.gz.age" | tar xzf - -C /uploads; then
       touch "$MARK"; log "uploads acildi: $(ls /uploads | wc -l) dosya"
     else
       log "HATA: uploads payload acilamadi"
@@ -50,5 +50,11 @@ if [ -f "$P/uploads.tar.gz.age" ]; then
   fi
 fi
 
-ls -1 /backups/.ops-*.done 2>/dev/null > /uploads/ops-status.txt
+{
+  echo "zaman: $(date '+%F %T')"
+  echo "isaretler:"; ls -1 /backups/.ops-*.done 2>/dev/null
+  echo "backend: $(wget -qO- -T 5 http://backend:8000/api/health 2>&1 | head -c 200)"
+  echo "db: $(psql -h postgres -U wteo -d wteo -tAc "select 'users='||(select count(*) from users)||' schools='||(select count(*) from schools)||' media='||(select count(*) from media)||' alembic='||(select version_num from alembic_version)" 2>&1 | head -c 300)"
+  echo "uploads: $(ls /uploads | wc -l) dosya"
+} > /opspub/status.txt 2>&1
 exit 0
