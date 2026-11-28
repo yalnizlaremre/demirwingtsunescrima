@@ -8,7 +8,8 @@ if settings.DATABASE_URL.startswith("sqlite"):
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.DEBUG,
+    # Uretimde SQL sorgularini loglama (log sisirir, kisisel veri sizdirir)
+    echo=settings.DEBUG and not settings.is_production,
     connect_args=connect_args,
 )
 
