@@ -26,13 +26,6 @@
 	encode zstd gzip
 	import security_headers
 
-	# ops konteynerinin durum dosyalari (gizli bilgi icermez; bkz. ops/run.sh)
-	handle_path /.well-known/wteo-ops/* {
-		header Cache-Control "no-store"
-		root * /srv/opspub
-		file_server
-	}
-
 	handle /api/* {
 		reverse_proxy backend:8000
 	}
