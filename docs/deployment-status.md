@@ -3,17 +3,21 @@
 > Bu dosya oturumlar arası devamlılık için tutuluyor. "Nerede kaldık" dendiğinde buradan bak.
 > Son güncelleme: 2026-11-28 15:45 — **SİTE YENİDEN CANLI** (OVH Singapur 51.79.172.252, ücreti 26/12'ye kadar ödendi). Veritabanı geri yüklendi (38 kullanıcı, 2 okul, 29 medya), auto-deploy kuruldu. **Eksik:** 23 medya dosyası + 2 avatar (anasayfa hero `WhatsApp Image 2026-09-09 at 14.32.56.jpeg`, `IMG-20260712-WA0037.jpg`, Tekirdağ okulu `IMG_7986.jpeg` dahil) — Hetzner unblock ya da kullanıcının telefonundan gelecek. Aşağıdaki "HETZNER FESHİ VE TAŞINMA" bölümüne bak.
 
-## EKSİKLER LİSTESİ (2026-11-28)
-1. **Medya dosyaları (23) + 2 avatar** — DB kayıtları var, dosyalar yok (Hetzner'de). Orijinal adlar: `WhatsApp Image 2026-09-09 at 14.32.56.jpeg` (anasayfa hero, 2 kayıt), `IMG-20260712-WA0037.jpg`, `IMG_7986.jpeg` (Tekirdağ okulu), `WhatsApp Video 2026-09-09 at 14.30.09.mp4`, `2023 seminer.jpeg`, `seminer 2022.jpg`, `FB_IMG_1606896322383_1.png` (2 kayıt), WhatsApp 2023-05-07 18.19.42/43, 2023-11-12 15.04.36 (1), IMG-20220619-WA0004, IMG-20230307-WA0030, IMG-20230308-WA0003, IMG-20240122-WA0007, IMG-20241028-WA0015, IMG-20260216-WA0038, IMG_20221207_124048_757/768, Screenshot_20201202_115132 / 115308_1, `2ab0ffe3-…jpeg`; avatarlar: Serkan Çetin, "AdminEmre". Eşleştirme: /tmp değil, DB `media.original_filename` + `file_size`.
-2. **Dersler (lessons)** — migration `f6a7b8c9d0ec` 4 haftalık programdan 420 dersi yeniden üretir (önce 422 vardı; 2 elle eklenmiş ders kayıp, yoklama yoktu).
-3. **audit_logs** — kurtarılmadı (geçmiş kaydı, önemsiz).
-4. **Mail (Brevo SMTP)** — yeni .env'de MAIL_ENABLED=false; şifre sıfırlama maili gitmiyor. Brevo SMTP bilgileri kullanıcıdan alınmalı.
-5. **Hetzner** — 2026-12-05: hâlâ engelli, Console 'access denied', ürünler askıda; tüm faturalar ödendi. Kullanıcı yedeklerden vazgeçti (fotoğraf/videolar kendisinde). Robot → Accountancy → Invoice request ile talep gönderildi: sunucu+yedek silinsin, 25 Kasım sonrası ücret alınmasın, hesap silinebilsin, kart verisi silinsin. Hesap silme 23 Aralık faturası sonrasına kadar mümkün değil. Cevap bekleniyor → sonra hesap silinecek.
-6. **OVH Singapur 26/12/2026'da bitiyor** — kalıcı sunucu kararı + taşınma ya da yenileme.
-7. **SSH anahtarı** — sohbete yapıştırılan `id_ed25519` değiştirilmeli (GitHub/Hetzner'den kaldır).
-8. **Sıfırdan kurulum hatası** — boş DB'de migration'lar `enrollments` yok diye çöküyor; setup-new-server.sh yedeksiz kurulumda çalışmaz. Düzeltilmeli.
-9. **Haftalık yerel yedek** — `scripts/setup-local-backup.ps1` (kullanıcı bir kez çalıştırır; Pazar 12:00 görev). Sunucuda `/etc/cron.d/wteo-backup` varlığı doğrulanmalı.
-10. Eski açık işler: Saffet Demir kullanıcısı, diğer eğitmen bioları, 2. ve 3. tur.
+## EKSİKLER LİSTESİ (güncel: 2026-12-05)
+Site taraması 2026-12-05: tüm public sayfalar açılıyor, kırık görsel ve JS hatası yok. Kullanıcı okul kapaklarını ve bazı görselleri yeniden yükledi.
+Yapılanlar: kayıp dosyalı 23 medya kaydı + 2 avatar + 2 site içerik görseli migration `a7b8c9d0e1fd` ile temizlendi (kullanıcı "eski hiçbir şey kalmasın, ben eklerim" dedi); dersler `f6a7b8c9d0ec` ile yeniden üretildi (420); slayt/Medya/Okullar kırık görselleri gizliyor.
+Açık:
+1. **İletişim sayfası eski**: tek kart "Kadıköy Shaka Dans Okulu / Sifu Emre / 0546…" — Kadıköy artık Sarıkaya sk. Şafak Apt; Tekirdağ yok. (2. tur İletişim yeniden tasarımı.)
+2. **Ders programı saatleri uyuşmuyor**: panel programı Tekirdağ Salı/Perş 19:00 (2 saat), sitede 19:30–21:00; Kadıköy 21:00 (2 saat), sitede 21:00–22:30.
+3. **Eğitmenler**: Serkan Çetin ve Günder Murat Kocaman bio yok, Günder'in fotoğrafı yok; Saffet Demir kullanıcısı yok (sayfada görünmüyor).
+4. **Medya** az (4 public görsel) — kullanıcı yeniden ekleyecek; video yok.
+5. **Mail kapalı** (Brevo SMTP bilgisi gerekli) → şifre sıfırlama çalışmıyor.
+6. **Hetzner**: kapatma talebi gönderildi (2026-12-05), cevap bekleniyor; 23 Aralık faturası sonrası hesap silinecek.
+7. **OVH Singapur 26/12/2026'da bitiyor** — kalıcı sunucu kararı.
+8. **Haftalık yerel yedek** — `setup-local-backup.ps1` kullanıcı tarafından çalıştırıldı mı doğrulanmadı; sunucu cron'u (`/etc/cron.d/wteo-backup`) doğrulanmadı.
+9. **SSH anahtarı** yenilenmeli (sohbete yapıştırıldı).
+10. **Sıfırdan kurulum hatası** (boş DB'de migration `enrollments` yok) düzeltilmeli.
+11. Eski açık işler: 2. ve 3. tur.
 
 ## HETZNER FESHİ VE TAŞINMA (2026-11-25 → )
 
