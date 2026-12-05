@@ -86,7 +86,7 @@ export default function Okullar() {
               {s.media && s.media.length > 0 && (
                 <div className="grid grid-cols-3 gap-2 mt-4">
                   {s.media.map((m) => (
-                    <img
+                    <SafeImage
                       key={m.id}
                       src={m.file_url}
                       alt=""

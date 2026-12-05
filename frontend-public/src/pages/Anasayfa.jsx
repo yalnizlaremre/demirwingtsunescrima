@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, School, Users, GraduationCap, Image as ImageIcon } from 'lucide-react';
 import api from '../services/api';
+import { keepLoadable } from '../utils/preload';
 import LoadingSpinner from '../components/LoadingSpinner';
 import YouTubeEmbed from '../components/YouTubeEmbed';
 import usePageMeta from '../hooks/usePageMeta';
@@ -30,7 +31,10 @@ export default function Anasayfa() {
   useEffect(() => {
     Promise.all([
       api.get('/content/anasayfa').then((res) => setItems(res.data.items)).catch(() => setItems([])),
-      api.get('/media?media_type=IMAGE').then((res) => setSlideshow(res.data)).catch(() => setSlideshow([])),
+      api.get('/media?media_type=IMAGE')
+        .then((res) => keepLoadable(res.data, (m) => m.file_url))
+        .then(setSlideshow)
+        .catch(() => setSlideshow([])),
     ]).finally(() => setLoading(false));
   }, []);
 

@@ -23,6 +23,7 @@ export default function Medya() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
   const [lightbox, setLightbox] = useState(null);
+  const [broken, setBroken] = useState(() => new Set());
   const [player, setPlayer] = useState(null);
 
   usePageMeta('Medya', 'Demir Wing Tsun Akademi okullarımızdan fotoğraflar ve videolar.');
@@ -70,12 +71,13 @@ export default function Medya() {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {media.map((m) => (
+          {media.filter((m) => !broken.has(m.id)).map((m) => (
             <div key={m.id} className="card p-2 overflow-hidden">
               {m.media_type === 'IMAGE' ? (
                 <img
                   src={m.file_url}
                   alt={m.title || ''}
+                  onError={() => setBroken((b) => new Set(b).add(m.id))}
                   onClick={() => setLightbox(m.file_url)}
                   className="w-full h-40 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
                 />
