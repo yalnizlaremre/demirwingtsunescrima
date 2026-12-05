@@ -8,7 +8,7 @@
 2. **Dersler (lessons)** — migration `f6a7b8c9d0ec` 4 haftalık programdan 420 dersi yeniden üretir (önce 422 vardı; 2 elle eklenmiş ders kayıp, yoklama yoktu).
 3. **audit_logs** — kurtarılmadı (geçmiş kaydı, önemsiz).
 4. **Mail (Brevo SMTP)** — yeni .env'de MAIL_ENABLED=false; şifre sıfırlama maili gitmiyor. Brevo SMTP bilgileri kullanıcıdan alınmalı.
-5. **Hetzner** — unblock cevabı bekleniyor; veri alınınca Hetzner sunucusu + yedekleri SİLİNMELİ (aylık ücret işliyor).
+5. **Hetzner** — 2026-12-05: hâlâ engelli, Console 'access denied', ürünler askıda; tüm faturalar ödendi. Kullanıcı yedeklerden vazgeçti (fotoğraf/videolar kendisinde). Robot → Accountancy → Invoice request ile talep gönderildi: sunucu+yedek silinsin, 25 Kasım sonrası ücret alınmasın, hesap silinebilsin, kart verisi silinsin. Hesap silme 23 Aralık faturası sonrasına kadar mümkün değil. Cevap bekleniyor → sonra hesap silinecek.
 6. **OVH Singapur 26/12/2026'da bitiyor** — kalıcı sunucu kararı + taşınma ya da yenileme.
 7. **SSH anahtarı** — sohbete yapıştırılan `id_ed25519` değiştirilmeli (GitHub/Hetzner'den kaldır).
 8. **Sıfırdan kurulum hatası** — boş DB'de migration'lar `enrollments` yok diye çöküyor; setup-new-server.sh yedeksiz kurulumda çalışmaz. Düzeltilmeli.
