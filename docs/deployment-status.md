@@ -1,7 +1,23 @@
 # WTEO — Deployment Durumu / Kaldığımız Yer
 
 > Bu dosya oturumlar arası devamlılık için tutuluyor. "Nerede kaldık" dendiğinde buradan bak.
-> Son güncelleme: 2026-11-28 15:45 — **SİTE YENİDEN CANLI** (OVH Singapur 51.79.172.252, ücreti 26/12'ye kadar ödendi). Veritabanı geri yüklendi (38 kullanıcı, 2 okul, 29 medya), auto-deploy kuruldu. **Eksik:** 23 medya dosyası + 2 avatar (anasayfa hero `WhatsApp Image 2026-09-09 at 14.32.56.jpeg`, `IMG-20260712-WA0037.jpg`, Tekirdağ okulu `IMG_7986.jpeg` dahil) — Hetzner unblock ya da kullanıcının telefonundan gelecek. Aşağıdaki "HETZNER FESHİ VE TAŞINMA" bölümüne bak.
+> Son güncelleme: 2026-12-06 23:05 — oturum sonu, kullanıcı "yarın devam ederiz" dedi.
+
+## ŞU AN NEREDEYİZ (2026-12-06 sonu)
+**Durum:** Site canlı ve sağlıklı (OVH Singapur 51.79.172.252, auto-deploy çalışıyor, backend 232 test geçiyor). DB Hetzner konsolundan kurtarıldı; kayıp medya kayıtları temizlendi; kullanıcı okul kapaklarını/bazı görselleri yeniden yükledi. Mail (Brevo) yeni SMTP anahtarıyla açık; SECRET_KEY yenilendi.
+
+**Bugün yapılanlar:** "Neden Wing Tsun?" + ücretsiz deneme dersi (anasayfa), ders saatleri 1,5 saat/Tekirdağ 19:30, İletişim okul kartları, kurucu şeridi, fotoğraf küçültme, SEO, alt metinler, içerik sıralama, panel (listeler/onay penceresi/çıkış/Dersler yaklaşan), sıfırdan kurulum düzeltmesi, bağımsız inceleme düzeltmeleri, Kadıköy adresi "Shaka Dans Okulu içinde", tanıtım sitesinde yayınlama sadece yöneticilerde. Ayrıntılar aşağıda "2026-12-06 AKŞAM" bölümünde.
+
+**Kullanıcı kararları:** Çıkış = tüm cihazlarda oturum kapanır (böyle kalsın). Okul fotoğrafları sitede otomatik açık olmasın (yapıldı).
+
+**SIRADAKİ (yarın):**
+1. **Cevap bekleyen soru:** Okul kapak fotoğrafını değiştirme de sadece yöneticiye mi bağlansın? (şu an okul düzenleme yetkisi olan müdür değiştirebiliyor; şimdilik bu yetki sadece kullanıcıda.)
+2. **Duyuru maili:** Kullanıcı taslak seçmedi ("Sıcak duyuru" / "Kısa ve öz"). Önce kendine test, sonra herkese — panel Mail sayfasından.
+3. **OVH sunucusu 26/12/2026'da bitiyor** → kalıcı sunucu kararı (yenile ya da İstanbul'a taşı; taşınacaksa ~20 Aralık başla). EN ACİL takvimli iş.
+4. **Hetzner:** kapatma/ücret talebinin cevabı bekleniyor; 23 Aralık faturasından sonra hesap silinecek (kart bilgisi böyle silinir).
+5. Kullanıcıdan içerik: Instagram adresleri, Serkan Çetin ve Günder Murat Kocaman bio'ları, Günder'in fotoğrafı, slayt için 5–8 yatay fotoğraf, medya; Sifu Saffet Demir panel hesabı.
+6. Veri düzeltmeleri (kullanıcı panelden): "Tanıtım Dersi" etkinliğinde "Tekirdağ Okuku" yazımı; geçmiş etkinlikleri (30.07, 19.09) "tamamlandı" işaretle; Medya'da çift "Tekirdag-2.jpeg".
+7. Güvenlik: haftalık yerel yedek (`scripts/setup-local-backup.ps1`) çalıştırıldı mı doğrula + sunucu cron `/etc/cron.d/wteo-backup`; sohbete yapıştırılan SSH anahtarını yenile; DB şifresini değiştir (ekran görüntüsünde göründü).
 
 ## 2026-12-06 AKŞAM — YAZILIM TURU (kullanıcı "buraya başla" dedi), hepsi canlıda
 - `d882d99` Sıfırdan kurulum düzeldi: eksik `enrollments` tablosu migration'ı (`c2b3c4d5e6f8`, zincire d4e5f6a7b8c9'dan önce eklendi). Boş DB'de `alembic upgrade head` sonrası şema prod ile birebir (pg_dump -s diff boş).
