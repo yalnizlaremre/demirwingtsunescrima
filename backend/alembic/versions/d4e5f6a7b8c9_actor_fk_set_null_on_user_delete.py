@@ -1,7 +1,7 @@
 """actor_fk_set_null_on_user_delete
 
 Revision ID: d4e5f6a7b8c9
-Revises: c1a2b3d4e5f6
+Revises: c2b3c4d5e6f8
 Create Date: 2026-07-28 10:00:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = 'd4e5f6a7b8c9'
-down_revision: Union[str, None] = 'c1a2b3d4e5f6'
+down_revision: Union[str, None] = 'c2b3c4d5e6f8'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
