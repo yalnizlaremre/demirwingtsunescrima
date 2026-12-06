@@ -8,7 +8,8 @@ Site taraması 2026-12-05: tüm public sayfalar açılıyor, kırık görsel ve 
 Yapılanlar: kayıp dosyalı 23 medya kaydı + 2 avatar + 2 site içerik görseli migration `a7b8c9d0e1fd` ile temizlendi (kullanıcı "eski hiçbir şey kalmasın, ben eklerim" dedi); dersler `f6a7b8c9d0ec` ile yeniden üretildi (420); slayt/Medya/Okullar kırık görselleri gizliyor.
 Açık:
 1. **İletişim sayfası eski**: tek kart "Kadıköy Shaka Dans Okulu / Sifu Emre / 0546…" — Kadıköy artık Sarıkaya sk. Şafak Apt; Tekirdağ yok. (2. tur İletişim yeniden tasarımı.)
-2. **Ders programı saatleri uyuşmuyor**: panel programı Tekirdağ Salı/Perş 19:00 (2 saat), sitede 19:30–21:00; Kadıköy 21:00 (2 saat), sitede 21:00–22:30.
+2. ~~Ders programı saatleri~~ → 2026-12-06 migration `b8c9d0e1f2af`: Tekirdağ 19:30, Kadıköy 21:00, ikisi 1,5 saat (programlar + yoklamasız dersler).
+2b. 2026-12-06 anasayfaya **'Neden Wing Tsun?'** (metin `content/homepage.js`, kullanıcının metni + web kaynaklarıyla birleştirildi; panelde `neden-wing-tsun` slug'ı varsayılanı ezer) ve en alta **'İlk deneme dersiniz ücretsiz'** (okul telefonları tıklanır) eklendi.
 3. **Eğitmenler**: Serkan Çetin ve Günder Murat Kocaman bio yok, Günder'in fotoğrafı yok; Saffet Demir kullanıcısı yok (sayfada görünmüyor).
 4. **Medya** az (4 public görsel) — kullanıcı yeniden ekleyecek; video yok.
 5. **Mail kapalı** (Brevo SMTP bilgisi gerekli) → şifre sıfırlama çalışmıyor.
