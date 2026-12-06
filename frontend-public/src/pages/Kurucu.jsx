@@ -69,7 +69,7 @@ export default function Kurucu() {
           <div key={b.id} className="mt-12 pt-12 border-t border-dark-700">
             {b.title && <h2 className="text-2xl font-bold mb-4">{b.title}</h2>}
             {b.image_url && (
-              <img src={b.image_url} alt={b.title || ''} className="w-full rounded-xl border border-dark-700 mb-6" />
+              <img src={b.image_url} alt={b.title || 'Sifu Serhat Demir anısına'} className="w-full rounded-xl border border-dark-700 mb-6" />
             )}
             {b.body && <p className="text-dark-300 leading-relaxed text-lg whitespace-pre-line">{b.body}</p>}
             {b.youtube_url && (

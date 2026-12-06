@@ -76,7 +76,7 @@ export default function Medya() {
               {m.media_type === 'IMAGE' ? (
                 <img
                   src={m.file_url}
-                  alt={m.title || ''}
+                  alt={m.title || 'Demir Wing Tsun Akademi antrenman fotoğrafı'}
                   onError={() => setBroken((b) => new Set(b).add(m.id))}
                   onClick={() => setLightbox(m.file_url)}
                   className="w-full h-40 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
@@ -122,7 +122,7 @@ export default function Medya() {
           <button onClick={() => setLightbox(null)} className="absolute top-6 right-6 text-white hover:text-dark-300" title="Kapat">
             <X size={32} />
           </button>
-          <img src={lightbox} alt="" className="max-w-full max-h-full rounded-lg" onClick={(e) => e.stopPropagation()} />
+          <img src={lightbox} alt="Büyütülmüş fotoğraf" className="max-w-full max-h-full rounded-lg" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
 

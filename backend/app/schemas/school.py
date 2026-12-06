@@ -73,6 +73,20 @@ class SchoolResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PublicSchoolResponse(BaseModel):
+    """Tanitim sitesine acik okul bilgisi: e-posta, aktiflik ve olusturma tarihi gibi
+    ic alanlar disarida tutulur."""
+    id: str
+    name: str
+    address: str | None
+    description: str | None
+    phone: str | None
+    cover_image_url: str | None = None
+    long_description: str | None = None
+    youtube_url: str | None = None
+    media: list[SchoolMediaItem] = []
+
+
 class SchoolListResponse(BaseModel):
     items: list[SchoolResponse]
     total: int

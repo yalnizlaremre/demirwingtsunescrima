@@ -23,3 +23,19 @@ export function mapsHref(address, name) {
   const q = [name, address].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
+
+// WhatsApp sohbet linki (Turkiye cep numaralari icin +90 eklenir).
+export function whatsappHref(phone) {
+  if (!phone) return null;
+  let digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length === 10) digits = `90${digits}`;
+  return `https://wa.me/${digits}`;
+}
+
+// Anahtarsiz Google Haritalar gomme adresi.
+export function mapsEmbedSrc(address, name) {
+  if (!address) return null;
+  const q = [name, address].filter(Boolean).join(', ');
+  return `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
+}

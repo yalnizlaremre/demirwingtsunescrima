@@ -17,6 +17,18 @@ class TestPublicSchools:
         assert "Active School" in names
         assert "Inactive School" not in names
 
+    async def test_public_school_hides_internal_fields(self, client, db_session):
+        school = await make_school(db_session, name="Private Fields School")
+        school.email = "kisisel@example.com"
+        await db_session.commit()
+
+        resp = await client.get(f"/api/public/schools/{school.id}")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["name"] == "Private Fields School"
+        for field in ("email", "is_active", "created_at"):
+            assert field not in body
+
     async def test_public_get_inactive_school_404(self, client, db_session):
         school = await make_school(db_session, name="Hidden School")
         school.is_active = False

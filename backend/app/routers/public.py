@@ -9,7 +9,7 @@ from app.models.user import User, UserStatus
 from app.models.student import Student
 from app.models.site_content import SiteContent
 from app.models.media import Media
-from app.schemas.school import SchoolResponse
+from app.schemas.school import PublicSchoolResponse
 from app.schemas.public import PublicInstructorResponse, PublicInstructorListResponse
 from app.schemas.site_content import SiteContentResponse, SiteContentListResponse
 from app.services.school_gallery import get_school_gallery_map
@@ -17,16 +17,13 @@ from app.services.school_gallery import get_school_gallery_map
 router = APIRouter()
 
 
-def _to_public_school_response(school: School, media=None) -> SchoolResponse:
-    return SchoolResponse(
+def _to_public_school_response(school: School, media=None) -> PublicSchoolResponse:
+    return PublicSchoolResponse(
         id=str(school.id),
         name=school.name,
         address=school.address,
         description=school.description,
         phone=school.phone,
-        email=school.email,
-        is_active=school.is_active,
-        created_at=school.created_at,
         cover_image_url=school.cover_image_url,
         long_description=school.long_description,
         youtube_url=school.youtube_url,
@@ -34,7 +31,7 @@ def _to_public_school_response(school: School, media=None) -> SchoolResponse:
     )
 
 
-@router.get("/schools", response_model=list[SchoolResponse])
+@router.get("/schools", response_model=list[PublicSchoolResponse])
 async def public_list_schools(db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(School).where(School.is_active == True).order_by(School.created_at.desc())
@@ -44,7 +41,7 @@ async def public_list_schools(db: AsyncSession = Depends(get_db)):
     return [_to_public_school_response(s, gallery_map.get(s.id)) for s in schools]
 
 
-@router.get("/schools/{school_id}", response_model=SchoolResponse)
+@router.get("/schools/{school_id}", response_model=PublicSchoolResponse)
 async def public_get_school(school_id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(School).where(School.id == school_id, School.is_active == True)

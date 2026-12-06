@@ -139,6 +139,32 @@ export default function Anasayfa() {
         </div>
       </section>
 
+      {/* Kurucu anma seridi */}
+      <section className="max-w-6xl mx-auto px-6 py-12 border-b border-dark-700">
+        <Link
+          to="/kurucumuz"
+          className="card flex flex-col sm:flex-row items-center gap-6 hover:border-primary-600 transition-colors"
+        >
+          <img
+            src="/sifu-serhat-demir.jpg"
+            alt="Kurucumuz Sifu Serhat Demir"
+            loading="lazy"
+            className="w-28 h-28 rounded-full object-cover grayscale border border-dark-700 shrink-0"
+          />
+          <div className="text-center sm:text-left flex-1">
+            <p className="text-xs uppercase tracking-widest text-primary-500 mb-1">Sevgi ve Özlem İle</p>
+            <h2 className="text-2xl font-bold mb-1">Kurucumuz Sifu Serhat Demir</h2>
+            <p className="text-dark-400 text-sm mb-2">1978 – 26 Ekim 2025</p>
+            <p className="text-dark-300 text-sm">
+              Wing Tsun yolculuğunu ve akademimize bıraktığı mirası saygıyla anıyoruz.
+            </p>
+          </div>
+          <span className="btn-secondary shrink-0">
+            Hikâyesini okuyun <ArrowRight size={16} />
+          </span>
+        </Link>
+      </section>
+
       {/* Icerik bloklari - hepsi (Site Icerigi'nde girilen sirayla) alt alta, ayni sekilde gosterilir */}
       {items.map((block) => (
         <section key={block.id} className="max-w-4xl mx-auto px-6 py-16 border-b border-dark-700 last:border-b-0">
@@ -148,7 +174,7 @@ export default function Anasayfa() {
             isVideoUrl(block.image_url) ? (
               <video src={block.image_url} controls className="w-full rounded-xl border border-dark-700 mb-6" />
             ) : (
-              <img src={block.image_url} alt={block.title || ''} className="w-full rounded-xl border border-dark-700 mb-6" />
+              <img src={block.image_url} alt={block.title || 'Demir Wing Tsun Akademi'} className="w-full rounded-xl border border-dark-700 mb-6" />
             )
           )}
           {block.youtube_url && <YouTubeEmbed url={block.youtube_url} title={block.title} />}

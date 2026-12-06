@@ -89,7 +89,7 @@ export default function Okullar() {
                     <SafeImage
                       key={m.id}
                       src={m.file_url}
-                      alt=""
+                      alt={`${s.name} fotoğrafı`}
                       onClick={() => setLightbox(m.file_url)}
                       className="w-full h-20 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
                     />
@@ -118,7 +118,7 @@ export default function Okullar() {
           >
             <X size={32} />
           </button>
-          <img src={lightbox} alt="" className="max-w-full max-h-full rounded-lg" onClick={(e) => e.stopPropagation()} />
+          <img src={lightbox} alt="Büyütülmüş fotoğraf" className="max-w-full max-h-full rounded-lg" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>
