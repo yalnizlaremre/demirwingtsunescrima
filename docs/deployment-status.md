@@ -12,7 +12,10 @@
 - `ccae535` Panel: `utils/fetchAll.js` (listeler 100'de kesilmiyor), `ConfirmContext` (13 window.confirm → modal), `users.token_version` (migration `d0e1f2a3b4c1`): `/api/auth/logout` tüm oturumları kapatır, şifre sıfırlama da; frontend refresh tek istek.
 - `0a93146` Panel Dersler: Yaklaşan (varsayılan) / Geçmiş / Tümü.
 - Panel turu (Chrome, Super Admin): 15 sayfa açıldı, API hatası/konsol hatası/kırık görsel yok. Veri notları (kullanıcıya iletildi): "Tanıtım Dersi" etkinliğinde konum "Tekirdağ Okuku" yazım hatası; geçmiş etkinlikler (30.07, 19.09) "tamamlandı" işaretlenmemiş → Dashboard "Aktif Etkinlik 3"; Medya'da Tekirdag-2.jpeg iki kez yüklü.
-- Kullanıcı Fable ile kontrol istedi → Fable kullanım kredisi gerektirdiği için çalışmadı; bağımsız inceleme ayrı bir ajanla yapıldı.
+- Kullanıcı Fable ile kontrol istedi → Fable kullanım kredisi gerektirdiği için çalışmadı; bağımsız inceleme ayrı bir ajanla (Opus) yapıldı. Bulgular `9170ff8` ile düzeltildi: çıkış refresh token ile (`/api/auth/logout` body `{refresh_token}`), şifre değişince token_version++ ve yeni token döner, INACTIVE kullanıcı token'ı reddedilir, yüklemelerde uzantı MIME'dan (XSS) + Caddy `/uploads/*` için `Content-Security-Policy: sandbox`, image_variants düşük bellek (draft, 50 MP sınırı, tek 1600 kopya) + backfill flock ile tek worker + sadece Postgres'te, sayfalamada `id` ikincil sıralama, statik canonical kaldırıldı, panel robots.txt kaldırıldı (noindex yeterli), JSON-LD mutlak URL, Dersler boş görünüm, onay penceresi odak/çakışma.
+- Kullanıcı: Kadıköy salonu Shaka Dans Okulu'nun içinde → migration `e1f2a3b4c5d2`: Kadıköy adresi "Shaka Dans Okulu, Sarıkaya Sokak, Şafak Apartmanı D:5/7, Kadıköy / İstanbul", Tekirdağ "Magicbox Spor Salonu, Tekirdağ"; İletişim'deki tekrar eden "Kadıköy Shaka Dans Okulu" bloğu silindi.
+- Açık soru (incelemeden): okul galerisi public uçta `is_public` filtresi olmadan dönüyor (şu an okula bağlı medya yok). Okul galerisi herkese açık mı olmalı — kullanıcıya sorulacak.
+- Bilinçli karar: çıkış yapınca kullanıcının TÜM cihazlardaki oturumu kapanır (token_version kullanıcı başına).
 
 ## EKSİKLER LİSTESİ (güncel: 2026-12-05)
 Site taraması 2026-12-05: tüm public sayfalar açılıyor, kırık görsel ve JS hatası yok. Kullanıcı okul kapaklarını ve bazı görselleri yeniden yükledi.
