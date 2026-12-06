@@ -24,6 +24,7 @@ export default function Lessons() {
   const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState('lessons');
   const [lessons, setLessons] = useState([]);
+  const [lessonView, setLessonView] = useState('upcoming');
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -228,6 +229,17 @@ export default function Lessons() {
     { id: 'schedules', label: 'Ders Programı', icon: Repeat, count: scheduleTotal },
   ];
 
+
+  // Yaklasan dersler en yakindan baslar; gecmis dersler en yeniden eskiye
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  const lessonTime = (l) => parseServerDatetime(l.lesson_date).getTime();
+  const upcomingLessons = lessons.filter((l) => lessonTime(l) >= todayStart.getTime())
+    .sort((a, b) => lessonTime(a) - lessonTime(b));
+  const pastLessons = lessons.filter((l) => lessonTime(l) < todayStart.getTime())
+    .sort((a, b) => lessonTime(b) - lessonTime(a));
+  const lessonCounts = { upcoming: upcomingLessons.length, past: pastLessons.length, all: lessons.length };
+  const visibleLessons = lessonView === 'upcoming' ? upcomingLessons : lessonView === 'past' ? pastLessons : lessons;
+
   return (
     <div>
       <PageHeader title="Dersler" subtitle="Ders yönetimi ve haftalık program">
@@ -265,6 +277,23 @@ export default function Lessons() {
       {/* LESSONS TAB */}
       {activeTab === 'lessons' && (
         <>
+          {lessons.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {[
+                { id: 'upcoming', label: 'Yaklaşan' },
+                { id: 'past', label: 'Geçmiş' },
+                { id: 'all', label: 'Tümü' },
+              ].map((v) => (
+                <button
+                  key={v.id}
+                  onClick={() => setLessonView(v.id)}
+                  className={`btn-sm ${lessonView === v.id ? 'btn-primary' : 'btn-secondary'}`}
+                >
+                  {v.label} ({lessonCounts[v.id]})
+                </button>
+              ))}
+            </div>
+          )}
           {lessons.length === 0 ? (
             <EmptyState message="Henüz ders eklenmemiş" icon={BookOpen} />
           ) : (
@@ -283,7 +312,7 @@ export default function Lessons() {
                   </tr>
                 </thead>
                 <tbody>
-                  {lessons.map(l => (
+                  {visibleLessons.map(l => (
                     <tr key={l.id}>
                       <td className="font-medium">{parseServerDatetime(l.lesson_date).toLocaleDateString('tr-TR')}</td>
                       <td>
