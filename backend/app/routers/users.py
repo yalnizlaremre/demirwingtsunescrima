@@ -74,7 +74,7 @@ async def list_users(
     total = total_result.scalar()
 
     result = await db.execute(
-        query.order_by(User.created_at.desc()).offset(skip).limit(limit)
+        query.order_by(User.created_at.desc(), User.id).offset(skip).limit(limit)
     )
     users = result.scalars().all()
     students_by_user = await _load_students_by_user_id(db, [u.id for u in users])
@@ -100,7 +100,7 @@ async def list_pending_users(
     total = total_result.scalar()
 
     result = await db.execute(
-        query.order_by(User.created_at.desc()).offset(skip).limit(limit)
+        query.order_by(User.created_at.desc(), User.id).offset(skip).limit(limit)
     )
     users = result.scalars().all()
 

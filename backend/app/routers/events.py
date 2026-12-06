@@ -66,7 +66,7 @@ async def list_events(
     total = total_result.scalar()
 
     result = await db.execute(
-        query.order_by(Event.start_datetime.desc()).offset(skip).limit(limit)
+        query.order_by(Event.start_datetime.desc(), Event.id).offset(skip).limit(limit)
     )
     events = result.scalars().unique().all()
 

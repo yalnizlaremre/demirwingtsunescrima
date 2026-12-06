@@ -32,6 +32,8 @@
 
 	handle /uploads/* {
 		header Cache-Control "public, max-age=604800"
+		# Yuklenen dosyalar asla calisan bir sayfa olarak acilmasin (HTML/SVG ile XSS'e karsi)
+		header Content-Security-Policy "sandbox; default-src 'none'; img-src 'self'; media-src 'self'"
 		reverse_proxy backend:8000
 	}
 
@@ -51,6 +53,8 @@
 
 	handle /uploads/* {
 		header Cache-Control "public, max-age=604800"
+		# Yuklenen dosyalar asla calisan bir sayfa olarak acilmasin (HTML/SVG ile XSS'e karsi)
+		header Content-Security-Policy "sandbox; default-src 'none'; img-src 'self'; media-src 'self'"
 		reverse_proxy backend:8000
 	}
 

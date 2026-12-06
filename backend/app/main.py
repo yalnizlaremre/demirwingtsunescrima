@@ -69,8 +69,9 @@ async def _migrate_sqlite(conn):
 async def lifespan(app: FastAPI):
     # Create upload directory
     Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
-    # Eski fotograflar icin kucultulmus kopyalari arka planda uret
-    asyncio.get_running_loop().run_in_executor(None, image_variants.backfill)
+    # Eski fotograflar icin kucultulmus kopyalari arka planda uret (uretim ortami)
+    if not settings.DATABASE_URL.startswith("sqlite"):
+        asyncio.get_running_loop().run_in_executor(None, image_variants.backfill)
     # SQLite (dev/tests): keep the old create_all + inline migration for convenience.
     # PostgreSQL (production): schema is managed by Alembic (see `alembic upgrade head`,
     # run before the app starts - see docker-compose/entrypoint).

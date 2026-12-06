@@ -294,8 +294,11 @@ export default function Lessons() {
               ))}
             </div>
           )}
-          {lessons.length === 0 ? (
-            <EmptyState message="Henüz ders eklenmemiş" icon={BookOpen} />
+          {visibleLessons.length === 0 ? (
+            <EmptyState
+              message={lessons.length === 0 ? 'Henüz ders eklenmemiş' : lessonView === 'upcoming' ? 'Yaklaşan ders yok' : 'Geçmiş ders yok'}
+              icon={BookOpen}
+            />
           ) : (
             <div className="table-container">
               <table>

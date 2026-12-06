@@ -96,7 +96,7 @@ async def list_schedules(
 
     total = (await db.execute(count_q)).scalar()
     result = await db.execute(
-        query.order_by(LessonSchedule.created_at.desc()).offset(skip).limit(limit)
+        query.order_by(LessonSchedule.created_at.desc(), LessonSchedule.id).offset(skip).limit(limit)
     )
     schedules = result.scalars().unique().all()
 

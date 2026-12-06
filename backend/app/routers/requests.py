@@ -65,7 +65,7 @@ async def list_requests(
     total = total_result.scalar()
 
     result = await db.execute(
-        query.order_by(Request.created_at.desc()).offset(skip).limit(limit)
+        query.order_by(Request.created_at.desc(), Request.id).offset(skip).limit(limit)
     )
     requests = result.scalars().unique().all()
 

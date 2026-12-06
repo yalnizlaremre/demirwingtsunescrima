@@ -86,7 +86,7 @@ async def upload_avatar(
         if os.path.exists(old_file):
             os.remove(old_file)
 
-    ext = os.path.splitext(file.filename)[1] if file.filename else ".jpg"
+    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}.get(content_type, ".jpg")
     unique_name = f"avatar_{uuid_mod.uuid4()}{ext}"
     file_path = os.path.join(settings.UPLOAD_DIR, unique_name)
 
@@ -289,7 +289,7 @@ async def list_students(
     total = total_result.scalar()
 
     result = await db.execute(
-        query.order_by(Student.created_at.desc()).offset(skip).limit(limit)
+        query.order_by(Student.created_at.desc(), Student.id).offset(skip).limit(limit)
     )
     students = result.scalars().unique().all()
 

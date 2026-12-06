@@ -23,6 +23,12 @@ router = APIRouter()
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 ALLOWED_VIDEO_TYPES = {"video/mp4", "video/mpeg", "video/quicktime", "video/webm"}
+# Dosya uzantisi istemcinin verdigi addan degil, dogrulanan turden secilir
+# (aksi halde "x.html" adli bir dosya image/jpeg diye yuklenip sayfa olarak acilabiliyordu).
+EXT_BY_TYPE = {
+    "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp",
+    "video/mp4": ".mp4", "video/mpeg": ".mpeg", "video/quicktime": ".mov", "video/webm": ".webm",
+}
 
 
 def _transcode_video_to_mp4(src_path: str) -> str | None:
@@ -89,7 +95,7 @@ async def upload_media(
         raise HTTPException(status_code=400, detail="Dosya boyutu çok büyük (max 100MB)")
 
     # Generate unique filename
-    ext = os.path.splitext(file.filename)[1] if file.filename else ""
+    ext = EXT_BY_TYPE[content_type]
     unique_name = f"{uuid.uuid4()}{ext}"
     file_path = os.path.join(settings.UPLOAD_DIR, unique_name)
 

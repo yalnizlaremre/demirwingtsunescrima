@@ -2,6 +2,11 @@ import { useEffect } from 'react';
 
 const ORIGIN = 'https://demirwingtsun.com';
 
+function absoluteUrl(url) {
+  if (!url) return null;
+  return /^https?:\/\//i.test(url) ? url : `${ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 // Okullari Google'a yapilandirilmis veri (schema.org SportsActivityLocation) olarak
 // bildirir; arama sonuclarinda adres/telefon gosterilmesine yardimci olur.
 export default function useSchoolsJsonLd(schools) {
@@ -16,7 +21,7 @@ export default function useSchoolsJsonLd(schools) {
         description: s.description || undefined,
         telephone: s.phone || undefined,
         address: s.address ? { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'TR' } : undefined,
-        image: s.cover_image_url ? `${ORIGIN}${s.cover_image_url}` : `${ORIGIN}/og-image.jpg`,
+        image: absoluteUrl(s.cover_image_url) || `${ORIGIN}/og-image.jpg`,
         url: `${ORIGIN}/okullar`,
         parentOrganization: { '@type': 'SportsOrganization', name: 'Demir Wing Tsun Akademi', url: ORIGIN },
       })),

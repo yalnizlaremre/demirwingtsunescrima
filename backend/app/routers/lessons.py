@@ -54,7 +54,7 @@ async def list_lessons(
     total = total_result.scalar()
 
     result = await db.execute(
-        query.order_by(Lesson.lesson_date.desc()).offset(skip).limit(limit)
+        query.order_by(Lesson.lesson_date.desc(), Lesson.id).offset(skip).limit(limit)
     )
     lessons = result.scalars().unique().all()
 

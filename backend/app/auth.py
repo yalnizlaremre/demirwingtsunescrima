@@ -96,6 +96,9 @@ async def get_current_user(
 
     if user is None or not token_version_matches(payload, user):
         raise credentials_exception
+    # Hesap pasife alindiysa/askiya alindiysa token suresini beklemeden erisim kesilir
+    if user.status != UserStatus.ACTIVE.value:
+        raise credentials_exception
     return user
 
 
@@ -121,7 +124,7 @@ async def get_current_user_optional(request: Request, db: AsyncSession = Depends
 
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
-    if user is None or not token_version_matches(payload, user):
+    if user is None or not token_version_matches(payload, user) or user.status != UserStatus.ACTIVE.value:
         return None
     return user
 

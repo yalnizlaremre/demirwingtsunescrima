@@ -87,10 +87,15 @@ export default function Profile() {
     }
     setPwSaving(true);
     try {
-      await api.post('/auth/change-password', {
+      const res = await api.post('/auth/change-password', {
         current_password: pwForm.current_password,
         new_password: pwForm.new_password,
       });
+      // Sifre degisince eski oturumlar kapanir; bu oturum yeni token'larla devam eder
+      if (res.data?.access_token) {
+        localStorage.setItem('access_token', res.data.access_token);
+        localStorage.setItem('refresh_token', res.data.refresh_token);
+      }
       toast.success('Şifre başarıyla değiştirildi');
       setPwForm({ current_password: '', new_password: '', confirm_password: '' });
     } catch (err) {

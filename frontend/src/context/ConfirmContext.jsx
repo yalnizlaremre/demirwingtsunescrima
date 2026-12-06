@@ -9,11 +9,14 @@ const ConfirmContext = createContext(null);
  */
 export function ConfirmProvider({ children }) {
   const [state, setState] = useState(null); // { message, confirmText, resolve }
-  const confirmBtn = useRef(null);
+  const cancelBtn = useRef(null);
 
   const confirm = useCallback(
     (message, { confirmText = 'Evet, devam et', cancelText = 'Vazgeç', title = 'Emin misiniz?' } = {}) =>
-      new Promise((resolve) => setState({ message, confirmText, cancelText, title, resolve })),
+      new Promise((resolve) => setState((prev) => {
+        prev?.resolve(false); // acik bir onay varsa "vazgec" sayilir
+        return { message, confirmText, cancelText, title, resolve };
+      })),
     []
   );
 
@@ -24,7 +27,7 @@ export function ConfirmProvider({ children }) {
 
   useEffect(() => {
     if (!state) return undefined;
-    confirmBtn.current?.focus();
+    cancelBtn.current?.focus();
     const onKey = (e) => { if (e.key === 'Escape') close(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -47,8 +50,8 @@ export function ConfirmProvider({ children }) {
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button type="button" onClick={() => close(false)} className="btn-secondary">{state.cancelText}</button>
-              <button type="button" ref={confirmBtn} onClick={() => close(true)} className="btn-danger">
+              <button type="button" ref={cancelBtn} onClick={() => close(false)} className="btn-secondary">{state.cancelText}</button>
+              <button type="button" onClick={() => close(true)} className="btn-danger">
                 {state.confirmText}
               </button>
             </div>

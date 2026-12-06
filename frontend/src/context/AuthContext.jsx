@@ -45,9 +45,9 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     // Sunucuda oturumu kapat (token'lar gecersiz olur); hata olsa da yerelde cikis yapilir
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      axios.post('/api/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    const refreshToken = localStorage.getItem('refresh_token');
+    if (refreshToken) {
+      axios.post('/api/auth/logout', { refresh_token: refreshToken }).catch(() => {});
     }
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');

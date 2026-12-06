@@ -142,10 +142,21 @@ async def refresh_token(data: RefreshRequest, db: AsyncSession = Depends(get_db)
 
 
 @router.post("/logout")
-async def logout(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    """Kullanicinin tum oturumlarini kapatir: mevcut access/refresh token'lar gecersiz olur."""
-    current_user.token_version = (current_user.token_version or 0) + 1
-    await db.commit()
+async def logout(data: RefreshRequest, db: AsyncSession = Depends(get_db)):
+    """Kullanicinin tum oturumlarini kapatir (eski access/refresh token'lar gecersiz olur).
+
+    Refresh token ile calisir: panel uzun sure acik kalip access token'in suresi
+    dolmus olsa bile cikis sunucuda gercekten uygulanir."""
+    try:
+        payload = jwt.decode(data.refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except JWTError:
+        return {"message": "Çıkış yapıldı"}
+    if payload.get("type") != "refresh" or not payload.get("sub"):
+        return {"message": "Çıkış yapıldı"}
+    user = await db.get(User, payload["sub"])
+    if user and token_version_matches(payload, user):
+        user.token_version = (user.token_version or 0) + 1
+        await db.commit()
     return {"message": "Çıkış yapıldı"}
 
 
@@ -164,8 +175,15 @@ async def change_password(
         raise HTTPException(status_code=400, detail="Mevcut şifre hatalı")
 
     current_user.password_hash = get_password_hash(data.new_password)
+    # Diger cihazlardaki oturumlar kapanir; bu oturum yeni token'larla devam eder
+    current_user.token_version = (current_user.token_version or 0) + 1
     await db.commit()
-    return {"message": "Şifre başarıyla değiştirildi"}
+    access_token, refresh_token = issue_tokens(current_user)
+    return {
+        "message": "Şifre başarıyla değiştirildi",
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+    }
 
 
 _FORGOT_PASSWORD_GENERIC_RESPONSE = {

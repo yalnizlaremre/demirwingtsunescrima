@@ -342,7 +342,8 @@ class TestLogout:
         headers = {"Authorization": f"Bearer {tokens['access_token']}"}
 
         assert (await client.get("/api/auth/me", headers=headers)).status_code == 200
-        assert (await client.post("/api/auth/logout", headers=headers)).status_code == 200
+        logout = await client.post("/api/auth/logout", json={"refresh_token": tokens["refresh_token"]})
+        assert logout.status_code == 200
 
         assert (await client.get("/api/auth/me", headers=headers)).status_code == 401
         resp = await client.post("/api/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
@@ -357,3 +358,33 @@ class TestLogout:
         # Bu ozellikten once verilmis token'larda "ver" yok; gecerli sayilmali
         user = await make_user(db_session, email="old@test.com", password="secret123")
         assert (await client.get("/api/auth/me", headers=auth_headers(user))).status_code == 200
+
+
+    async def test_logout_with_garbage_token_is_harmless(self, client, db_session):
+        resp = await client.post("/api/auth/logout", json={"refresh_token": "not-a-token"})
+        assert resp.status_code == 200
+
+    async def test_change_password_rotates_tokens(self, client, db_session):
+        await make_user(db_session, email="cp@test.com", password="secret123")
+        login = await client.post("/api/auth/login", json={"email": "cp@test.com", "password": "secret123"})
+        old = login.json()
+        old_headers = {"Authorization": f"Bearer {old['access_token']}"}
+
+        resp = await client.post(
+            "/api/auth/change-password",
+            json={"current_password": "secret123", "new_password": "newsecret456"},
+            headers=old_headers,
+        )
+        assert resp.status_code == 200
+        new_headers = {"Authorization": f"Bearer {resp.json()['access_token']}"}
+
+        assert (await client.get("/api/auth/me", headers=old_headers)).status_code == 401
+        assert (await client.get("/api/auth/me", headers=new_headers)).status_code == 200
+
+    async def test_inactive_user_token_rejected(self, client, db_session):
+        user = await make_user(db_session, email="inact@test.com", password="secret123")
+        headers = auth_headers(user)
+        assert (await client.get("/api/auth/me", headers=headers)).status_code == 200
+        user.status = UserStatus.INACTIVE.value
+        await db_session.commit()
+        assert (await client.get("/api/auth/me", headers=headers)).status_code == 401

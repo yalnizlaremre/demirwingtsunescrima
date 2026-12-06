@@ -34,3 +34,20 @@ def test_corrupt_image_is_ignored(tmp_path):
     bad.write_bytes(b"not an image")
     image_variants.make_variants(str(bad))  # hata firlatmamali
     assert not (tmp_path / "bad__thumb.webp").exists()
+
+
+def test_exif_rotation_applied(tmp_path):
+    im = Image.new("RGB", (2000, 1000), "red")
+    exif = im.getexif()
+    exif[0x0112] = 6  # telefonla dik cekilmis
+    im.save(tmp_path / "rot.jpg", "JPEG", exif=exif.tobytes())
+    image_variants.make_variants(str(tmp_path / "rot.jpg"))
+    with Image.open(tmp_path / "rot__large.webp") as l:
+        assert l.size == (800, 1600)
+
+
+def test_huge_image_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(image_variants, "MAX_PIXELS", 100 * 100)
+    Image.new("RGB", (200, 200), "red").save(tmp_path / "big.png", "PNG")
+    image_variants.make_variants(str(tmp_path / "big.png"))
+    assert not (tmp_path / "big__thumb.webp").exists()
