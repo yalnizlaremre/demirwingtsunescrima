@@ -130,7 +130,7 @@ async def upload_media(
         mime_type=content_type,
         uploaded_by=current_user.id,
         school_id=school_id,
-        is_public=is_public,
+        is_public=is_public and _can_publish(current_user),
     )
     db.add(media)
     await db.commit()
@@ -183,7 +183,7 @@ async def import_youtube(
         mime_type="video/youtube",
         uploaded_by=current_user.id,
         school_id=data.school_id,
-        is_public=data.is_public,
+        is_public=data.is_public and _can_publish(current_user),
     )
     db.add(media)
     await db.commit()
@@ -257,6 +257,12 @@ async def list_media(
     ]
 
 
+def _can_publish(current_user: User) -> bool:
+    """Tanitim sitesinde (herkese acik) yayinlama yalnizca yoneticilerde: okul
+    yetkilileri ilgisiz bir gorseli herkese acik siteye koyamasin."""
+    return current_user.role in (UserRole.SUPER_ADMIN.value, UserRole.ADMIN.value)
+
+
 def _can_manage_media(current_user: User, media: Media) -> bool:
     if current_user.role in (UserRole.SUPER_ADMIN.value, UserRole.ADMIN.value):
         return True
@@ -286,6 +292,8 @@ async def update_media(
 
     if not _can_manage_media(current_user, media):
         raise HTTPException(status_code=403, detail="Bu medyayı düzenleme yetkiniz yok")
+    if data.is_public and not _can_publish(current_user):
+        raise HTTPException(status_code=403, detail="Tanıtım sitesinde yayınlama yetkisi yalnızca yöneticilerde")
 
     media.is_public = data.is_public
     await db.commit()

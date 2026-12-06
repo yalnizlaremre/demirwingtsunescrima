@@ -118,6 +118,7 @@ export default function Media() {
         <div className="flex items-center gap-3">
           {canUpload && (
             <>
+              {isAdmin && (
               <label className="flex items-center gap-2 text-sm text-dark-500 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -126,6 +127,7 @@ export default function Media() {
                 />
                 Tanıtım sitesinde göster
               </label>
+              )}
               <button
                 onClick={() => setYoutubeModal(true)}
                 className="btn-secondary flex items-center gap-2"
@@ -214,7 +216,7 @@ export default function Media() {
               )}
               <p className="text-xs text-dark-500 mt-2 truncate">{m.title || m.filename}</p>
               {m.media_type !== 'YOUTUBE' && <p className="text-xs text-dark-400">{formatSize(m.file_size)}</p>}
-              {canUpload && (
+              {isAdmin && (
                 <button
                   onClick={() => handleTogglePublic(m)}
                   title={m.is_public ? 'Tanıtım sitesinden kaldır' : 'Tanıtım sitesinde göster'}

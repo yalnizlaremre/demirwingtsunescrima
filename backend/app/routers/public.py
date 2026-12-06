@@ -38,7 +38,7 @@ async def public_list_schools(db: AsyncSession = Depends(get_db)):
         select(School).where(School.is_active == True).order_by(School.created_at.desc())
     )
     schools = result.scalars().all()
-    gallery_map = await get_school_gallery_map(db, [s.id for s in schools])
+    gallery_map = await get_school_gallery_map(db, [s.id for s in schools], public_only=True)
     return [_to_public_school_response(s, gallery_map.get(s.id)) for s in schools]
 
 
@@ -50,7 +50,7 @@ async def public_get_school(school_id: str, db: AsyncSession = Depends(get_db)):
     school = result.scalar_one_or_none()
     if not school:
         raise HTTPException(status_code=404, detail="Okul bulunamadı")
-    gallery_map = await get_school_gallery_map(db, [school.id])
+    gallery_map = await get_school_gallery_map(db, [school.id], public_only=True)
     return _to_public_school_response(school, gallery_map.get(school.id))
 
 

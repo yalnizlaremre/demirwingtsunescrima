@@ -171,6 +171,56 @@ class TestMediaIsPublic:
         if os.path.exists(file_path):
             os.remove(file_path)
 
+    async def test_manager_with_upload_rights_cannot_publish(self, client, db_session):
+        manager = await make_user(db_session, role=UserRole.MANAGER.value)
+        manager.can_upload_media = True
+        await db_session.commit()
+
+        resp = await client.post(
+            "/api/media/upload?is_public=true",
+            files={"file": ("m.png", TINY_PNG, "image/png")},
+            headers=auth_headers(manager),
+        )
+        assert resp.status_code == 200
+        assert resp.json()["is_public"] is False  # yayinlama istegi yok sayilir
+
+        patch = await client.patch(
+            f"/api/media/{resp.json()['id']}", json={"is_public": True}, headers=auth_headers(manager)
+        )
+        assert patch.status_code == 403
+        # yayindan kaldirma serbest
+        unpublish = await client.patch(
+            f"/api/media/{resp.json()['id']}", json={"is_public": False}, headers=auth_headers(manager)
+        )
+        assert unpublish.status_code == 200
+
+        file_path = os.path.join(settings.UPLOAD_DIR, os.path.basename(resp.json()["file_url"]))
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
+    async def test_public_school_gallery_hides_unpublished(self, client, db_session):
+        admin = await make_user(db_session, role=UserRole.ADMIN.value)
+        school = await make_school(db_session, name="Galeri Okulu")
+        private = await client.post(
+            f"/api/media/upload?school_id={school.id}",
+            files={"file": ("p.png", TINY_PNG, "image/png")},
+            headers=auth_headers(admin),
+        )
+        public = await client.post(
+            f"/api/media/upload?school_id={school.id}&is_public=true",
+            files={"file": ("q.png", TINY_PNG, "image/png")},
+            headers=auth_headers(admin),
+        )
+        resp = await client.get(f"/api/public/schools/{school.id}")
+        ids = [m["id"] for m in resp.json()["media"]]
+        assert public.json()["id"] in ids
+        assert private.json()["id"] not in ids
+
+        for r in (private, public):
+            file_path = os.path.join(settings.UPLOAD_DIR, os.path.basename(r.json()["file_url"]))
+            if os.path.exists(file_path):
+                os.remove(file_path)
+
 
 class TestVideoTranscode:
     async def test_video_without_ffmpeg_keeps_original_format(self, client, db_session):
