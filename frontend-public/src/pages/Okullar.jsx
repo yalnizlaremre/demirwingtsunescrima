@@ -6,6 +6,7 @@ import YouTubeEmbed from '../components/YouTubeEmbed';
 import SafeImage from '../components/SafeImage';
 import { telHref, formatPhone, mapsHref } from '../utils/contact';
 import usePageMeta from '../hooks/usePageMeta';
+import useSchoolsJsonLd from '../hooks/useSchoolsJsonLd';
 
 export default function Okullar() {
   const [schools, setSchools] = useState([]);
@@ -13,6 +14,7 @@ export default function Okullar() {
   const [lightbox, setLightbox] = useState(null);
 
   usePageMeta('Okullarımız', "Kadıköy ve Tekirdağ'daki Wing Tsun ve Escrima okullarımızı, ders saatlerini ve iletişim bilgilerini inceleyin.");
+  useSchoolsJsonLd(schools);
 
   useEffect(() => {
     api.get('/schools')

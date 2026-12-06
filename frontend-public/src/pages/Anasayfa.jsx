@@ -6,6 +6,7 @@ import { keepLoadable } from '../utils/preload';
 import LoadingSpinner from '../components/LoadingSpinner';
 import YouTubeEmbed from '../components/YouTubeEmbed';
 import usePageMeta from '../hooks/usePageMeta';
+import useSchoolsJsonLd from '../hooks/useSchoolsJsonLd';
 import { WHY_WING_TSUN, TRIAL_LESSON } from '../content/homepage';
 import { telHref, formatPhone } from '../utils/contact';
 
@@ -33,6 +34,7 @@ export default function Anasayfa() {
     'Kadıköy & Tekirdağ Wing Tsun ve Escrima',
     "Kadıköy ve Tekirdağ'da Wing Tsun ve Escrima eğitimi veren okullarımızı, eğitmenlerimizi ve derslerimizi keşfedin."
   );
+  useSchoolsJsonLd(schools);
 
   useEffect(() => {
     Promise.all([

@@ -4,6 +4,7 @@ import { MapPin, Phone, MessageCircle, Clock, Navigation } from 'lucide-react';
 import api from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import usePageMeta from '../hooks/usePageMeta';
+import useSchoolsJsonLd from '../hooks/useSchoolsJsonLd';
 import { TRIAL_LESSON } from '../content/homepage';
 import { telHref, formatPhone, mapsHref, whatsappHref, mapsEmbedSrc } from '../utils/contact';
 
@@ -16,6 +17,7 @@ export default function Iletisim() {
     'İletişim',
     'Kadıköy ve Tekirdağ okullarımızın adres, telefon ve ders saatleri. Ücretsiz deneme dersi için bizi arayın.'
   );
+  useSchoolsJsonLd(schools);
 
   useEffect(() => {
     Promise.all([
