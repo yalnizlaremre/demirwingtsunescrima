@@ -3,6 +3,17 @@
 > Bu dosya oturumlar arası devamlılık için tutuluyor. "Nerede kaldık" dendiğinde buradan bak.
 > Son güncelleme: 2026-11-28 15:45 — **SİTE YENİDEN CANLI** (OVH Singapur 51.79.172.252, ücreti 26/12'ye kadar ödendi). Veritabanı geri yüklendi (38 kullanıcı, 2 okul, 29 medya), auto-deploy kuruldu. **Eksik:** 23 medya dosyası + 2 avatar (anasayfa hero `WhatsApp Image 2026-09-09 at 14.32.56.jpeg`, `IMG-20260712-WA0037.jpg`, Tekirdağ okulu `IMG_7986.jpeg` dahil) — Hetzner unblock ya da kullanıcının telefonundan gelecek. Aşağıdaki "HETZNER FESHİ VE TAŞINMA" bölümüne bak.
 
+## 2026-12-06 AKŞAM — YAZILIM TURU (kullanıcı "buraya başla" dedi), hepsi canlıda
+- `d882d99` Sıfırdan kurulum düzeldi: eksik `enrollments` tablosu migration'ı (`c2b3c4d5e6f8`, zincire d4e5f6a7b8c9'dan önce eklendi). Boş DB'de `alembic upgrade head` sonrası şema prod ile birebir (pg_dump -s diff boş).
+- `4a34c2d` İletişim sayfası: okul kartları (gömülü Google harita, Ara, WhatsApp, Yol Tarifi, ders saatleri) + panel `iletisim` blokları altta; anasayfaya kurucu anma şeridi (→ /kurucumuz); alt metinler; public okul ucu artık email/is_active/created_at döndürmüyor (`PublicSchoolResponse`).
+- `2d98e29` Fotoğraf kopyaları: `services/image_variants.py` (Pillow) yüklemede `<ad>__thumb.webp` (480) + `__large.webp` (1600) üretir, açılışta eskileri backfill eder; public API `thumb_url/large_url` döndürür; slayt large, galeriler thumb kullanır.
+- `da22bce` SEO: sitemap.xml, robots.txt, okullar için schema.org JSON-LD (`useSchoolsJsonLd`), canonical + og:url/title/description sayfa bazında, `og-image.jpg` (Kozyatağı grup fotoğrafı 1200×630); panel noindex + robots Disallow.
+- `6ce63a6` Site İçeriği sıralama: `display_order` (migration `c9d0e1f2a3b0`), `POST /api/site-content/{id}/move?direction=up|down`, panelde sayfa bazında gruplu kartlar + ↑↓.
+- `ccae535` Panel: `utils/fetchAll.js` (listeler 100'de kesilmiyor), `ConfirmContext` (13 window.confirm → modal), `users.token_version` (migration `d0e1f2a3b4c1`): `/api/auth/logout` tüm oturumları kapatır, şifre sıfırlama da; frontend refresh tek istek.
+- `0a93146` Panel Dersler: Yaklaşan (varsayılan) / Geçmiş / Tümü.
+- Panel turu (Chrome, Super Admin): 15 sayfa açıldı, API hatası/konsol hatası/kırık görsel yok. Veri notları (kullanıcıya iletildi): "Tanıtım Dersi" etkinliğinde konum "Tekirdağ Okuku" yazım hatası; geçmiş etkinlikler (30.07, 19.09) "tamamlandı" işaretlenmemiş → Dashboard "Aktif Etkinlik 3"; Medya'da Tekirdag-2.jpeg iki kez yüklü.
+- Kullanıcı Fable ile kontrol istedi → Fable kullanım kredisi gerektirdiği için çalışmadı; bağımsız inceleme ayrı bir ajanla yapıldı.
+
 ## EKSİKLER LİSTESİ (güncel: 2026-12-05)
 Site taraması 2026-12-05: tüm public sayfalar açılıyor, kırık görsel ve JS hatası yok. Kullanıcı okul kapaklarını ve bazı görselleri yeniden yükledi.
 Yapılanlar: kayıp dosyalı 23 medya kaydı + 2 avatar + 2 site içerik görseli migration `a7b8c9d0e1fd` ile temizlendi (kullanıcı "eski hiçbir şey kalmasın, ben eklerim" dedi); dersler `f6a7b8c9d0ec` ile yeniden üretildi (420); slayt/Medya/Okullar kırık görselleri gizliyor.
