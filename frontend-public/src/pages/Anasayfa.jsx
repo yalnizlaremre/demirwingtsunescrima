@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, School, Users, GraduationCap, Image as ImageIcon } from 'lucide-react';
+import { ArrowRight, School, Users, GraduationCap, Image as ImageIcon, Shield, Target, Heart, Phone } from 'lucide-react';
 import api from '../services/api';
 import { keepLoadable } from '../utils/preload';
 import LoadingSpinner from '../components/LoadingSpinner';
 import YouTubeEmbed from '../components/YouTubeEmbed';
 import usePageMeta from '../hooks/usePageMeta';
+import { WHY_WING_TSUN, TRIAL_LESSON } from '../content/homepage';
+import { telHref, formatPhone } from '../utils/contact';
+
+const HIGHLIGHT_ICONS = { shield: Shield, users: Users, target: Target, heart: Heart };
 
 const ORG_NAME = 'Demir Wing Tsun Akademi';
 const DEFAULT_TAGLINE =
@@ -22,6 +26,8 @@ export default function Anasayfa() {
   const [slideshow, setSlideshow] = useState([]);
   const [slideIndex, setSlideIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [why, setWhy] = useState(null);
+  const [schools, setSchools] = useState([]);
 
   usePageMeta(
     'Kadıköy & Tekirdağ Wing Tsun ve Escrima',
@@ -35,6 +41,8 @@ export default function Anasayfa() {
         .then((res) => keepLoadable(res.data, (m) => m.file_url))
         .then(setSlideshow)
         .catch(() => setSlideshow([])),
+      api.get('/content/neden-wing-tsun').then((res) => setWhy(res.data.items?.[0] || null)).catch(() => setWhy(null)),
+      api.get('/schools').then((res) => setSchools(res.data || [])).catch(() => setSchools([])),
     ]).finally(() => setLoading(false));
   }, []);
 
@@ -53,6 +61,11 @@ export default function Anasayfa() {
   const [heroMedia] = items;
   const heroIsVideo = isVideoUrl(heroMedia?.image_url);
   const hasSlideshow = !heroIsVideo && slideshow.length > 0;
+  const whyTitle = why?.title || WHY_WING_TSUN.title;
+  const whyParagraphs = why?.body
+    ? why.body.split('\n').map((p) => p.trim()).filter(Boolean)
+    : WHY_WING_TSUN.paragraphs;
+  const callableSchools = schools.filter((s) => s.phone);
 
   return (
     <div>
@@ -104,6 +117,28 @@ export default function Anasayfa() {
         </div>
       </section>
 
+      {/* Neden Wing Tsun? */}
+      <section className="max-w-6xl mx-auto px-6 py-16 border-b border-dark-700">
+        <div className="max-w-3xl mx-auto text-center mb-10">
+          <h2 className="text-3xl font-bold mb-6">{whyTitle}</h2>
+          {whyParagraphs.map((p, i) => (
+            <p key={i} className="text-dark-300 leading-relaxed mb-4">{p}</p>
+          ))}
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {WHY_WING_TSUN.highlights.map((h) => {
+            const Icon = HIGHLIGHT_ICONS[h.icon] || Shield;
+            return (
+              <div key={h.title} className="card text-center">
+                <Icon className="mx-auto mb-3 text-primary-500" size={28} />
+                <h3 className="font-semibold mb-2">{h.title}</h3>
+                <p className="text-dark-400 text-sm">{h.text}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Icerik bloklari - hepsi (Site Icerigi'nde girilen sirayla) alt alta, ayni sekilde gosterilir */}
       {items.map((block) => (
         <section key={block.id} className="max-w-4xl mx-auto px-6 py-16 border-b border-dark-700 last:border-b-0">
@@ -143,6 +178,26 @@ export default function Anasayfa() {
             <h3 className="font-semibold text-lg mb-2">Medya</h3>
             <p className="text-dark-400 text-sm">Okullarımızdan fotoğraf ve videoları izleyin.</p>
           </Link>
+        </div>
+      </section>
+      {/* Deneme dersi */}
+      <section className="max-w-6xl mx-auto px-6 pb-20">
+        <div className="card text-center border-primary-600/40 py-10">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3">{TRIAL_LESSON.title}</h2>
+          <p className="text-dark-300 max-w-2xl mx-auto mb-8">{TRIAL_LESSON.text}</p>
+          {callableSchools.length > 0 ? (
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              {callableSchools.map((s) => (
+                <a key={s.id} href={telHref(s.phone)} className="btn-primary text-base px-6 py-3">
+                  <Phone size={18} /> {s.name}: {formatPhone(s.phone)}
+                </a>
+              ))}
+            </div>
+          ) : (
+            <Link to="/iletisim" className="btn-primary text-base px-6 py-3">
+              İletişime Geçin <ArrowRight size={18} />
+            </Link>
+          )}
         </div>
       </section>
     </div>

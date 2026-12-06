@@ -9,6 +9,7 @@ import { Plus, Edit2, Trash2, FileText, Upload, X } from 'lucide-react';
 
 const SUGGESTED_SLUGS = [
   { slug: 'anasayfa', label: 'Anasayfa' },
+  { slug: 'neden-wing-tsun', label: 'Neden Wing Tsun? (Anasayfa; her satır bir paragraf)' },
   { slug: 'demirwteo', label: 'DemirWteo' },
   { slug: 'iletisim', label: 'İletişim' },
   { slug: 'kurucu', label: 'Kurucumuz (Eğitmenler sayfası)' },
