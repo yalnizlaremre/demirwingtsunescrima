@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.media import Media, MediaType
 from app.schemas.school import SchoolMediaItem
+from app.services.image_variants import variant_urls
 
 
 async def get_school_gallery_map(db: AsyncSession, school_ids: list[str]) -> dict[str, list[SchoolMediaItem]]:
@@ -16,6 +17,9 @@ async def get_school_gallery_map(db: AsyncSession, school_ids: list[str]) -> dic
     gallery_map: dict[str, list[SchoolMediaItem]] = {}
     for m in result.scalars().all():
         gallery_map.setdefault(m.school_id, []).append(
-            SchoolMediaItem(id=str(m.id), file_url=m.file_url, title=m.title, file_size=m.file_size)
+            SchoolMediaItem(
+                id=str(m.id), file_url=m.file_url, title=m.title, file_size=m.file_size,
+                **variant_urls(m.filename),
+            )
         )
     return gallery_map

@@ -38,7 +38,7 @@ export default function Anasayfa() {
     Promise.all([
       api.get('/content/anasayfa').then((res) => setItems(res.data.items)).catch(() => setItems([])),
       api.get('/media?media_type=IMAGE')
-        .then((res) => keepLoadable(res.data, (m) => m.file_url))
+        .then((res) => keepLoadable(res.data, (m) => m.large_url || m.file_url))
         .then(setSlideshow)
         .catch(() => setSlideshow([])),
       api.get('/content/neden-wing-tsun').then((res) => setWhy(res.data.items?.[0] || null)).catch(() => setWhy(null)),
@@ -85,7 +85,7 @@ export default function Anasayfa() {
             slideshow.map((img, i) => (
               <img
                 key={img.id}
-                src={img.file_url}
+                src={img.large_url || img.file_url}
                 alt=""
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
                   i === slideIndex ? 'opacity-100' : 'opacity-0'

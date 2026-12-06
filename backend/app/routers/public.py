@@ -13,6 +13,7 @@ from app.schemas.school import PublicSchoolResponse
 from app.schemas.public import PublicInstructorResponse, PublicInstructorListResponse
 from app.schemas.site_content import SiteContentResponse, SiteContentListResponse
 from app.services.school_gallery import get_school_gallery_map
+from app.services.image_variants import variant_urls
 
 router = APIRouter()
 
@@ -113,6 +114,7 @@ async def public_list_media(
             "media_type": m.media_type,
             "title": m.title,
             "file_url": m.file_url,
+            **variant_urls(m.filename if m.media_type == "IMAGE" else None),
             "youtube_url": m.youtube_url,
             "created_at": m.created_at.isoformat(),
         }

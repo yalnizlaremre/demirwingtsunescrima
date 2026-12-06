@@ -52,6 +52,8 @@ class SchoolMediaItem(BaseModel):
     file_url: str
     title: str | None = None
     file_size: int
+    thumb_url: str | None = None
+    large_url: str | None = None
 
     model_config = {"from_attributes": True}
 

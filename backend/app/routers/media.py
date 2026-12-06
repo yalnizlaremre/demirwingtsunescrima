@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 import os
 import shutil
@@ -16,6 +17,7 @@ from app.models.media import Media, MediaType
 from app.models.school import SchoolManager
 from app.models.student import Student
 from app.permissions import Permission, user_has_permission
+from app.services import image_variants
 
 router = APIRouter()
 
@@ -96,6 +98,9 @@ async def upload_media(
         await f.write(content)
 
     file_size = len(content)
+
+    if media_type == MediaType.IMAGE.value:
+        await asyncio.to_thread(image_variants.make_variants, file_path)
 
     # Videoyu tarayicida her zaman oynayan bir formata (H.264/AAC mp4) cevir.
     # Telefondan gelen .mov/HEVC gibi dosyalar Chrome'da hic acilmiyordu.
@@ -299,6 +304,7 @@ async def delete_media(
     file_path = os.path.join(settings.UPLOAD_DIR, media.filename)
     if os.path.exists(file_path):
         os.remove(file_path)
+    image_variants.remove_variants(media.filename)
 
     await db.delete(media)
     await db.commit()

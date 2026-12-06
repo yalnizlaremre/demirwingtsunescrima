@@ -88,9 +88,10 @@ export default function Okullar() {
                   {s.media.map((m) => (
                     <SafeImage
                       key={m.id}
-                      src={m.file_url}
+                      src={m.thumb_url || m.file_url}
+                      loading="lazy"
                       alt={`${s.name} fotoğrafı`}
-                      onClick={() => setLightbox(m.file_url)}
+                      onClick={() => setLightbox(m.large_url || m.file_url)}
                       className="w-full h-20 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
                     />
                   ))}

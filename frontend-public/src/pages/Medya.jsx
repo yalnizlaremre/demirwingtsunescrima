@@ -75,10 +75,11 @@ export default function Medya() {
             <div key={m.id} className="card p-2 overflow-hidden">
               {m.media_type === 'IMAGE' ? (
                 <img
-                  src={m.file_url}
+                  src={m.thumb_url || m.file_url}
+                  loading="lazy"
                   alt={m.title || 'Demir Wing Tsun Akademi antrenman fotoğrafı'}
                   onError={() => setBroken((b) => new Set(b).add(m.id))}
-                  onClick={() => setLightbox(m.file_url)}
+                  onClick={() => setLightbox(m.large_url || m.file_url)}
                   className="w-full h-40 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
                 />
               ) : m.media_type === 'YOUTUBE' ? (

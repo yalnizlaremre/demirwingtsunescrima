@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -14,6 +15,7 @@ from slowapi.errors import RateLimitExceeded
 from sqlalchemy import text
 
 from app.config import settings
+from app.services import image_variants
 from app.database import engine
 from app.models.base import Base
 from app.rate_limit import limiter
@@ -61,6 +63,8 @@ async def _migrate_sqlite(conn):
 async def lifespan(app: FastAPI):
     # Create upload directory
     Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+    # Eski fotograflar icin kucultulmus kopyalari arka planda uret
+    asyncio.get_running_loop().run_in_executor(None, image_variants.backfill)
     # SQLite (dev/tests): keep the old create_all + inline migration for convenience.
     # PostgreSQL (production): schema is managed by Alembic (see `alembic upgrade head`,
     # run before the app starts - see docker-compose/entrypoint).
