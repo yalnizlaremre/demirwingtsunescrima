@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -26,7 +27,7 @@ export default function Grades() {
 
   useEffect(() => {
     fetchRequirements();
-    api.get('/students/?limit=100').then(r => setStudents(r.data.items || [])).catch(() => {});
+    fetchAll('/students/').then(r => setStudents(r.items)).catch(() => {});
     if (isManagerOrAbove) fetchChangeRequests(statusFilter);
   }, []);
 
@@ -46,8 +47,8 @@ export default function Grades() {
 
   const refreshStudents = async () => {
     try {
-      const res = await api.get('/students/?limit=100');
-      setStudents(res.data.items || []);
+      const res = await fetchAll('/students/');
+      setStudents(res.items);
     } catch {}
   };
 

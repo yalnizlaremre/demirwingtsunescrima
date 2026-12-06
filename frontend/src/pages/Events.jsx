@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -10,6 +12,7 @@ import { Plus, CalendarDays, Users, CheckCircle2, ClipboardList, AlertTriangle, 
 import { parseServerDatetime, toDatetimeLocalInput } from '../utils/datetime';
 
 export default function Events() {
+  const confirm = useConfirm();
   const { isAdmin, isUser, hasPermission } = useAuth();
   const canManageEvents = isAdmin || hasPermission('manage_events');
   const [events, setEvents] = useState([]);
@@ -38,9 +41,9 @@ export default function Events() {
 
   const fetchEvents = async () => {
     try {
-      const res = await api.get('/events/?limit=100');
-      setEvents(res.data.items);
-      setTotal(res.data.total);
+      const res = await fetchAll('/events/');
+      setEvents(res.items);
+      setTotal(res.total);
     } catch {} finally { setLoading(false); }
   };
 
@@ -97,7 +100,7 @@ export default function Events() {
   };
 
   const handleDelete = async (event) => {
-    if (!window.confirm(`"${event.name}" etkinliği kalıcı olarak silinecek. Emin misiniz?`)) return;
+    if (!await confirm(`"${event.name}" etkinliği kalıcı olarak silinecek. Emin misiniz?`)) return;
     try {
       await api.delete(`/events/${event.id}`);
       toast.success('Etkinlik silindi');

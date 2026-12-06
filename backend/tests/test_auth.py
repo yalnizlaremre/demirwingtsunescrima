@@ -332,3 +332,28 @@ class TestResetPassword:
             "/api/auth/reset-password", json={"token": expired_token, "new_password": "x"}
         )
         assert resp.status_code == 400
+
+
+class TestLogout:
+    async def test_logout_invalidates_access_and_refresh_tokens(self, client, db_session):
+        await make_user(db_session, email="out@test.com", password="secret123")
+        login = await client.post("/api/auth/login", json={"email": "out@test.com", "password": "secret123"})
+        tokens = login.json()
+        headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+
+        assert (await client.get("/api/auth/me", headers=headers)).status_code == 200
+        assert (await client.post("/api/auth/logout", headers=headers)).status_code == 200
+
+        assert (await client.get("/api/auth/me", headers=headers)).status_code == 401
+        resp = await client.post("/api/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+        assert resp.status_code == 401
+
+        # yeniden giris normal calisir
+        login2 = await client.post("/api/auth/login", json={"email": "out@test.com", "password": "secret123"})
+        headers2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
+        assert (await client.get("/api/auth/me", headers=headers2)).status_code == 200
+
+    async def test_tokens_without_version_still_work(self, client, db_session):
+        # Bu ozellikten once verilmis token'larda "ver" yok; gecerli sayilmali
+        user = await make_user(db_session, email="old@test.com", password="secret123")
+        assert (await client.get("/api/auth/me", headers=auth_headers(user))).status_code == 200

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -7,6 +8,7 @@ import EmptyState from '../components/EmptyState';
 import { UserCheck, UserPlus, UserX } from 'lucide-react';
 
 export default function PendingUsers() {
+  const confirm = useConfirm();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,7 +32,7 @@ export default function PendingUsers() {
   };
 
   const handleReject = async (userId) => {
-    if (!confirm('Bu kaydı reddedip silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu kaydı reddedip silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/users/${userId}`);
       toast.success('Kayıt silindi');

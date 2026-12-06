@@ -6,8 +6,8 @@ from app.database import get_db
 from app.auth import (
     get_password_hash,
     verify_password,
-    create_access_token,
-    create_refresh_token,
+    issue_tokens,
+    token_version_matches,
     create_password_reset_token,
     password_hash_fingerprint,
     get_current_user,
@@ -76,8 +76,7 @@ async def login(request: Request, data: LoginRequest, db: AsyncSession = Depends
             detail="Hesabınız henüz aktif değil. Onay bekleniyor.",
         )
 
-    access_token = create_access_token(data={"sub": str(user.id)})
-    refresh_token = create_refresh_token(data={"sub": str(user.id)})
+    access_token, refresh_token = issue_tokens(user)
 
     return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
@@ -134,11 +133,20 @@ async def refresh_token(data: RefreshRequest, db: AsyncSession = Depends(get_db)
     user = result.scalar_one_or_none()
     if not user or user.status != UserStatus.ACTIVE.value:
         raise HTTPException(status_code=401, detail="Kullanıcı bulunamadı")
+    if not token_version_matches(payload, user):
+        raise HTTPException(status_code=401, detail="Oturum sonlandırılmış, lütfen tekrar giriş yapın")
 
-    access_token = create_access_token(data={"sub": str(user.id)})
-    refresh_token = create_refresh_token(data={"sub": str(user.id)})
+    access_token, refresh_token = issue_tokens(user)
 
     return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+
+
+@router.post("/logout")
+async def logout(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Kullanicinin tum oturumlarini kapatir: mevcut access/refresh token'lar gecersiz olur."""
+    current_user.token_version = (current_user.token_version or 0) + 1
+    await db.commit()
+    return {"message": "Çıkış yapıldı"}
 
 
 @router.get("/me", response_model=UserResponse)
@@ -208,5 +216,7 @@ async def reset_password(data: ResetPasswordRequest, db: AsyncSession = Depends(
         raise HTTPException(status_code=400, detail="Link daha önce kullanılmış veya geçersiz")
 
     user.password_hash = get_password_hash(data.new_password)
+    # Sifre sifirlaninca acik kalmis tum oturumlar kapanir
+    user.token_version = (user.token_version or 0) + 1
     await db.commit()
     return {"message": "Şifreniz başarıyla değiştirildi"}

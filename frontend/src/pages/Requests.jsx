@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -21,18 +22,18 @@ export default function Requests() {
 
   useEffect(() => {
     fetchRequests();
-    if (isUser) api.get('/products/?limit=100').then(r => setProducts(r.data.items || [])).catch(() => {});
+    if (isUser) fetchAll('/products/').then(r => setProducts(r.items)).catch(() => {});
   }, []);
 
   const fetchRequests = async (st = '', tp = '') => {
     setLoading(true);
     try {
-      let url = '/requests/?limit=100';
+      let url = '/requests/?';
       if (st) url += `&status=${st}`;
       if (tp) url += `&request_type=${tp}`;
-      const res = await api.get(url);
-      setRequests(res.data.items);
-      setTotal(res.data.total);
+      const res = await fetchAll(url);
+      setRequests(res.items);
+      setTotal(res.total);
     } catch {} finally { setLoading(false); }
   };
 

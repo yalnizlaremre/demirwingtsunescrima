@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -29,6 +30,7 @@ function isVideoUrl(url) {
 }
 
 export default function SiteContent() {
+  const confirm = useConfirm();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -100,7 +102,7 @@ export default function SiteContent() {
   const slugLabel = (slug) => SUGGESTED_SLUGS.find((s) => s.slug === slug)?.label || slug;
 
   const handleDelete = async (id) => {
-    if (!confirm('Bu içeriği silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu içeriği silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/site-content/${id}`);
       toast.success('İçerik silindi');

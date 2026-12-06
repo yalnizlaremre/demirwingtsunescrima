@@ -44,6 +44,7 @@ async def _migrate_sqlite(conn):
     await _add_columns("users", {
         "avatar_url": "ALTER TABLE users ADD COLUMN avatar_url VARCHAR(1000)",
         "extra_permissions": "ALTER TABLE users ADD COLUMN extra_permissions JSON",
+        "token_version": "ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0",
     })
 
     # media: youtube, title, school_id

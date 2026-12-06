@@ -42,6 +42,17 @@ def create_refresh_token(data: dict) -> str:
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
+def issue_tokens(user: User) -> tuple[str, str]:
+    """Kullanici icin (access, refresh) token cifti uretir. `ver`, kullanicinin
+    token_version degeridir; cikis yapilinca artar ve eski token'lar reddedilir."""
+    claims = {"sub": str(user.id), "ver": user.token_version or 0}
+    return create_access_token(data=claims), create_refresh_token(data=claims)
+
+
+def token_version_matches(payload: dict, user: User) -> bool:
+    return payload.get("ver", 0) == (user.token_version or 0)
+
+
 def password_hash_fingerprint(password_hash: str) -> str:
     """Bir sifre hash'inin kisa bir parmak izi - reset token'i iceine gomulur.
 
@@ -83,7 +94,7 @@ async def get_current_user(
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
 
-    if user is None:
+    if user is None or not token_version_matches(payload, user):
         raise credentials_exception
     return user
 
@@ -110,6 +121,8 @@ async def get_current_user_optional(request: Request, db: AsyncSession = Depends
 
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
+    if user is None or not token_version_matches(payload, user):
+        return None
     return user
 
 

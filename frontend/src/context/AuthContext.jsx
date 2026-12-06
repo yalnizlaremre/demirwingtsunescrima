@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 
@@ -43,6 +44,11 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    // Sunucuda oturumu kapat (token'lar gecersiz olur); hata olsa da yerelde cikis yapilir
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      axios.post('/api/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    }
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setUser(null);

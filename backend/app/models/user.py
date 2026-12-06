@@ -39,6 +39,8 @@ class User(Base, UUIDMixin, TimestampMixin):
     avatar_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     display_order: Mapped[int] = mapped_column(Integer, default=0)
+    # Cikis yapildiginda / sifre sifirlandiginda artirilir: eski tum token'lar gecersiz olur
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
     is_featured_instructor: Mapped[bool] = mapped_column(Boolean, default=False)
     instagram_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # Tanitim sitesinde unvanin ustunde gosterilen serbest etiket (orn. "Baş Eğitmen").

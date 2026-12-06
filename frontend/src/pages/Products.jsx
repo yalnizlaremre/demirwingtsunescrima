@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -9,6 +11,7 @@ import EmptyState from '../components/EmptyState';
 import { Plus, Edit2, Trash2, Package } from 'lucide-react';
 
 export default function Products() {
+  const confirm = useConfirm();
   const { isAdmin, hasPermission } = useAuth();
   const canManageProducts = isAdmin || hasPermission('manage_products');
   const [products, setProducts] = useState([]);
@@ -28,9 +31,9 @@ export default function Products() {
 
   const fetchProducts = async () => {
     try {
-      const res = await api.get('/products/?limit=100');
-      setProducts(res.data.items);
-      setTotal(res.data.total);
+      const res = await fetchAll('/products/');
+      setProducts(res.items);
+      setTotal(res.total);
     } catch {} finally { setLoading(false); }
   };
 
@@ -75,7 +78,7 @@ export default function Products() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/products/${id}`);
       toast.success('Ürün silindi');

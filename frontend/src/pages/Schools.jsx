@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -9,6 +10,7 @@ import { Plus, Edit2, Trash2, UserPlus, School, CheckCircle, Clock, XCircle, Upl
 import { useAuth } from '../context/AuthContext';
 
 export default function Schools() {
+  const confirm = useConfirm();
   const [schools, setSchools] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -134,7 +136,7 @@ export default function Schools() {
   };
 
   const handleDeleteGalleryImage = async (mediaId) => {
-    if (!confirm('Bu görseli galeriden silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu görseli galeriden silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/media/${mediaId}`);
       setGalleryImages((prev) => prev.filter((m) => m.id !== mediaId));
@@ -163,7 +165,7 @@ export default function Schools() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Bu okulu silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu okulu silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/schools/${id}`);
       toast.success('Okul silindi');
@@ -207,7 +209,7 @@ export default function Schools() {
   };
 
   const removeManager = async (userId) => {
-    if (!window.confirm('Bu eğitmenin okul ataması kaldırılsın mi?')) return;
+    if (!await confirm('Bu eğitmenin okul ataması kaldırılsın mi?')) return;
     try {
       await api.delete(`/schools/${selectedSchool.id}/managers/${userId}`);
       toast.success('Eğitmen ataması kaldırıldı');

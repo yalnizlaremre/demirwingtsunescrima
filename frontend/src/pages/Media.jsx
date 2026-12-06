@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -9,6 +10,7 @@ import EmptyState from '../components/EmptyState';
 import { Upload, Trash2, Image, Film, Play, Globe, X } from 'lucide-react';
 
 export default function Media() {
+  const confirm = useConfirm();
   const { user, isAdmin, isManager } = useAuth();
   const [media, setMedia] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +81,7 @@ export default function Media() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Bu medyayı silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu medyayı silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/media/${id}`);
       toast.success('Medya silindi');

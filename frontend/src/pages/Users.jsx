@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -19,6 +21,7 @@ const ADMIN_PERMISSIONS = [
 ];
 
 export default function Users() {
+  const confirm = useConfirm();
   const { isAdmin } = useAuth();
   const [users, setUsers] = useState([]);
   const [total, setTotal] = useState(0);
@@ -43,12 +46,12 @@ export default function Users() {
   const fetchUsers = async (r = '', s = '') => {
     setLoading(true);
     try {
-      let url = '/users/?limit=100';
+      let url = '/users/?';
       if (r) url += `&role=${r}`;
       if (s) url += `&search=${encodeURIComponent(s)}`;
-      const res = await api.get(url);
-      setUsers(res.data.items);
-      setTotal(res.data.total);
+      const res = await fetchAll(url);
+      setUsers(res.items);
+      setTotal(res.total);
     } catch {} finally { setLoading(false); }
   };
 
@@ -104,7 +107,7 @@ export default function Users() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')) return;
+    if (!await confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')) return;
     try {
       await api.delete(`/users/${id}`);
       toast.success('Kullanıcı silindi');

@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -19,6 +21,7 @@ const DAY_NAMES = {
 };
 
 export default function Lessons() {
+  const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState('lessons');
   const [lessons, setLessons] = useState([]);
   const [total, setTotal] = useState(0);
@@ -53,9 +56,9 @@ export default function Lessons() {
   // -------- LESSONS --------
   const fetchLessons = async () => {
     try {
-      const res = await api.get('/lessons/?limit=100');
-      setLessons(res.data.items);
-      setTotal(res.data.total);
+      const res = await fetchAll('/lessons/');
+      setLessons(res.items);
+      setTotal(res.total);
     } catch {} finally { setLoading(false); }
   };
 
@@ -100,7 +103,7 @@ export default function Lessons() {
   };
 
   const handleDeleteLesson = async (lesson) => {
-    if (!confirm('Bu dersi silmek istediğinize emin misiniz? Derse ait yoklama saatleri öğrencilerden geri alınacak.')) return;
+    if (!await confirm('Bu dersi silmek istediğinize emin misiniz? Derse ait yoklama saatleri öğrencilerden geri alınacak.')) return;
     try {
       await api.delete(`/lessons/${lesson.id}`);
       toast.success('Ders silindi');
@@ -116,10 +119,10 @@ export default function Lessons() {
     setInitialAttendance({});
     try {
       const [studentsRes, attendanceRes] = await Promise.all([
-        api.get(`/students/?school_id=${lesson.school_id}&limit=100`),
+        fetchAll(`/students/?school_id=${lesson.school_id}`),
         api.get(`/attendance/lesson/${lesson.id}`),
       ]);
-      setStudents(studentsRes.data.items);
+      setStudents(studentsRes.items);
       const attMap = {};
       attendanceRes.data.items.forEach((a) => { attMap[a.student_id] = a.id; });
       setInitialAttendance(attMap);
@@ -163,9 +166,9 @@ export default function Lessons() {
   const fetchSchedules = async () => {
     setScheduleLoading(true);
     try {
-      const res = await api.get('/lesson-schedules/?limit=100');
-      setSchedules(res.data.items);
-      setScheduleTotal(res.data.total);
+      const res = await fetchAll('/lesson-schedules/');
+      setSchedules(res.items);
+      setScheduleTotal(res.total);
     } catch {} finally { setScheduleLoading(false); }
   };
 
@@ -191,7 +194,7 @@ export default function Lessons() {
   };
 
   const handleDeleteSchedule = async (id) => {
-    if (!confirm('Bu programı deaktif etmek istediğinize emin misiniz? Katılımsız gelecek dersler silinecek.')) return;
+    if (!await confirm('Bu programı deaktif etmek istediğinize emin misiniz? Katılımsız gelecek dersler silinecek.')) return;
     try {
       const res = await api.delete(`/lesson-schedules/${id}`);
       toast.success(res.data.message || 'Program deaktif edildi');

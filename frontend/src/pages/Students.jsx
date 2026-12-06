@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { useConfirm } from '../context/ConfirmContext';
+import fetchAll from '../utils/fetchAll';
 import toast from 'react-hot-toast';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -10,6 +12,7 @@ import { GraduationCap, Search, Edit2, Trash2, UserX, UserCheck } from 'lucide-r
 import GradeBadge from '../components/GradeBadge';
 
 export default function Students() {
+  const confirm = useConfirm();
   const { isAdmin, isManagerOrAbove, hasPermission } = useAuth();
   const canDelete = isAdmin || hasPermission('manage_users');
   const [students, setStudents] = useState([]);
@@ -56,19 +59,19 @@ export default function Students() {
   const fetchStudents = async (s = '', sid = '') => {
     setLoading(true);
     try {
-      let url = '/students/?limit=100';
+      let url = '/students/?';
       if (s) url += `&search=${encodeURIComponent(s)}`;
       if (sid) url += `&school_id=${encodeURIComponent(sid)}`;
-      const res = await api.get(url);
-      setStudents(res.data.items);
-      setTotal(res.data.total);
+      const res = await fetchAll(url);
+      setStudents(res.items);
+      setTotal(res.total);
     } catch {} finally { setLoading(false); }
   };
 
   const handleSearch = () => fetchStudents(search, schoolFilter);
 
   const handleDelete = async (s) => {
-    if (!window.confirm(`${s.user_name || 'Bu öğrenci'} ve giriş hesabı kalıcı olarak silinecek. Emin misiniz?`)) return;
+    if (!await confirm(`${s.user_name || 'Bu öğrenci'} ve giriş hesabı kalıcı olarak silinecek. Emin misiniz?`)) return;
     try {
       await api.delete(`/students/${s.id}`);
       toast.success('Öğrenci silindi');
@@ -79,7 +82,7 @@ export default function Students() {
   };
 
   const handleSuspend = async (s) => {
-    if (!window.confirm(`${s.user_name || 'Bu öğrenci'} askıya alınsın mi? Giriş yapabilir ama okula özel içerik göremez.`)) return;
+    if (!await confirm(`${s.user_name || 'Bu öğrenci'} askıya alınsın mi? Giriş yapabilir ama okula özel içerik göremez.`)) return;
     try {
       await api.post(`/students/${s.id}/suspend`);
       toast.success('Öğrenci askıya alındı');
