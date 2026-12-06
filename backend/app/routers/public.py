@@ -79,7 +79,7 @@ async def public_list_content(db: AsyncSession = Depends(get_db)):
 @router.get("/content/{slug}", response_model=SiteContentListResponse)
 async def public_get_content(slug: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(SiteContent).where(SiteContent.slug == slug).order_by(SiteContent.created_at.asc())
+        select(SiteContent).where(SiteContent.slug == slug).order_by(SiteContent.display_order.asc(), SiteContent.created_at.asc())
     )
     items = result.scalars().all()
     return SiteContentListResponse(items=[SiteContentResponse.model_validate(c) for c in items])

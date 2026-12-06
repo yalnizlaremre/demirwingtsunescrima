@@ -104,6 +104,29 @@ class TestSiteContentAdmin:
         titles = [item["title"] for item in public_resp.json()["items"]]
         assert titles == ["T1", "T2"]
 
+    async def test_move_changes_public_order(self, client, db_session):
+        admin = await make_user(db_session, role=UserRole.ADMIN.value)
+        ids = []
+        for title in ("A", "B", "C"):
+            r = await client.post(
+                "/api/site-content/", json={"slug": "sira", "title": title}, headers=auth_headers(admin)
+            )
+            ids.append(r.json()["id"])
+
+        r = await client.post(f"/api/site-content/{ids[2]}/move?direction=up", headers=auth_headers(admin))
+        assert r.status_code == 200
+        titles = [i["title"] for i in (await client.get("/api/public/content/sira")).json()["items"]]
+        assert titles == ["A", "C", "B"]
+
+        # en ustteki bir daha yukari cikamaz, sira bozulmaz
+        r = await client.post(f"/api/site-content/{ids[0]}/move?direction=up", headers=auth_headers(admin))
+        assert r.status_code == 200
+        titles = [i["title"] for i in (await client.get("/api/public/content/sira")).json()["items"]]
+        assert titles == ["A", "C", "B"]
+
+        bad = await client.post(f"/api/site-content/{ids[0]}/move?direction=left", headers=auth_headers(admin))
+        assert bad.status_code == 400
+
     async def test_non_admin_cannot_create_content(self, client, db_session):
         manager = await make_user(db_session, role=UserRole.MANAGER.value)
         resp = await client.post(

@@ -53,6 +53,11 @@ async def _migrate_sqlite(conn):
         "school_id": "ALTER TABLE media ADD COLUMN school_id VARCHAR(36) REFERENCES schools(id)",
     })
 
+    # site_contents: display order
+    await _add_columns("site_contents", {
+        "display_order": "ALTER TABLE site_contents ADD COLUMN display_order INTEGER NOT NULL DEFAULT 0",
+    })
+
     # lessons: schedule_id
     await _add_columns("lessons", {
         "schedule_id": "ALTER TABLE lessons ADD COLUMN schedule_id VARCHAR(36) REFERENCES lesson_schedules(id)",

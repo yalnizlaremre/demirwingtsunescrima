@@ -5,7 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
-import { Plus, Edit2, Trash2, FileText, Upload, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, FileText, Upload, X, ArrowUp, ArrowDown } from 'lucide-react';
 
 const SUGGESTED_SLUGS = [
   { slug: 'anasayfa', label: 'Anasayfa' },
@@ -82,6 +82,23 @@ export default function SiteContent() {
     }
   };
 
+  const handleMove = async (id, direction) => {
+    try {
+      const res = await api.post(`/site-content/${id}/move`, null, { params: { direction } });
+      setItems(res.data.items);
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Sıralama değiştirilemedi');
+    }
+  };
+
+  const groups = items.reduce((acc, item) => {
+    const last = acc[acc.length - 1];
+    if (last && last.slug === item.slug) last.items.push(item);
+    else acc.push({ slug: item.slug, items: [item] });
+    return acc;
+  }, []);
+  const slugLabel = (slug) => SUGGESTED_SLUGS.find((s) => s.slug === slug)?.label || slug;
+
   const handleDelete = async (id) => {
     if (!confirm('Bu içeriği silmek istediğinize emin misiniz?')) return;
     try {
@@ -138,8 +155,17 @@ export default function SiteContent() {
       {items.length === 0 ? (
         <EmptyState message="Henüz site içeriği eklenmemiş" icon={FileText} />
       ) : (
+        <div className="space-y-8">
+          {groups.map((group) => (
+          <section key={group.slug}>
+            <h2 className="text-sm font-semibold text-dark-500 uppercase tracking-wide mb-3">
+              {slugLabel(group.slug)}
+              {group.items.length > 1 && (
+                <span className="normal-case font-normal text-dark-400"> · sitede yukarıdan aşağı bu sırayla görünür</span>
+              )}
+            </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((item) => {
+          {group.items.map((item, idx) => {
             const ytId = getYouTubeId(item.youtube_url);
             return (
               <div key={item.id} className="card">
@@ -162,12 +188,37 @@ export default function SiteContent() {
                   )}
                 </div>
                 <div className="flex gap-2">
+                  {group.items.length > 1 && (
+                    <>
+                      <button
+                        onClick={() => handleMove(item.id, 'up')}
+                        disabled={idx === 0}
+                        className="btn-secondary btn-sm disabled:opacity-30"
+                        title="Yukarı taşı"
+                        aria-label="Yukarı taşı"
+                      >
+                        <ArrowUp size={16} />
+                      </button>
+                      <button
+                        onClick={() => handleMove(item.id, 'down')}
+                        disabled={idx === group.items.length - 1}
+                        className="btn-secondary btn-sm disabled:opacity-30"
+                        title="Aşağı taşı"
+                        aria-label="Aşağı taşı"
+                      >
+                        <ArrowDown size={16} />
+                      </button>
+                    </>
+                  )}
                   <button onClick={() => openEdit(item)} className="btn-secondary btn-sm flex-1"><Edit2 size={16} /> Düzenle</button>
                   <button onClick={() => handleDelete(item.id)} className="btn-danger btn-sm flex-1"><Trash2 size={16} /> Sil</button>
                 </div>
               </div>
             );
           })}
+        </div>
+          </section>
+          ))}
         </div>
       )}
 

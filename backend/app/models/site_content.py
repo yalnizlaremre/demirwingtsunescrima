@@ -1,4 +1,4 @@
-from sqlalchemy import String, Text
+from sqlalchemy import Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, TimestampMixin, UUIDMixin
 
@@ -11,3 +11,5 @@ class SiteContent(Base, UUIDMixin, TimestampMixin):
     body: Mapped[str | None] = mapped_column(Text, nullable=True)
     image_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     youtube_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    # Ayni slug icindeki bloklarin sitede gosterilme sirasi (kucuk once)
+    display_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)

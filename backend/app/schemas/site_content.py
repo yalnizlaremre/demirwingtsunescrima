@@ -46,6 +46,7 @@ class SiteContentResponse(BaseModel):
     body: str | None
     image_url: str | None
     youtube_url: str | None
+    display_order: int = 0
     created_at: datetime
     updated_at: datetime
 
